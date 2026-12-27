@@ -1,0 +1,3996 @@
+<!DOCTYPE html>
+<html lang="si" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notestation — අ.පො.ස. උසස් පෙළ රසායන විද්‍යාව</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       Unified #0f172a / #1e293b Dark Slate & Navy Visual System
+       Frosted surfaces, subtle 1px slate borders, emerald/cyan/amber accents
+       ===================================================================== */
+    :root {
+      --bg-navy-base: #0f172a;
+      --bg-slate-card: #1e293b;
+      --bg-navy-deep: #0b1120;
+    }
+
+    body {
+      font-family: 'Noto Sans Sinhala', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #0f172a;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    .dot-pattern {
+      background-image: radial-gradient(rgba(148, 163, 184, 0.18) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .hero-surface {
+      background:
+        radial-gradient(circle at 14% 16%, rgba(6, 182, 212, 0.14), transparent 44%),
+        radial-gradient(circle at 86% 14%, rgba(16, 185, 129, 0.14), transparent 46%),
+        linear-gradient(180deg, rgba(15, 23, 42, 0.93) 0%, rgba(30, 41, 59, 0.88) 58%, rgba(15, 23, 42, 0.95) 100%);
+    }
+
+    @keyframes fadeUpIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes modalPopIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes caretBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .animate-fade-up {
+      animation: fadeUpIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .animate-modal-in {
+      animation: modalPopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .note-card-enter {
+      animation: fadeUpIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .note-card-hover {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.22s ease;
+    }
+
+    .note-card-hover:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 30px -12px rgba(2, 6, 23, 0.82);
+    }
+
+    .atmosphere-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .typewriter-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 0.92em;
+      margin-left: 3px;
+      vertical-align: -0.08em;
+      background-color: #22d3ee;
+      animation: caretBlink 0.9s infinite;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Frosted Dark Slate/Navy Card Surface */
+    .frosted-card {
+      background: linear-gradient(155deg, rgba(30, 41, 59, 0.92) 0%, rgba(15, 23, 42, 0.95) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow:
+        0 24px 52px -16px rgba(2, 6, 23, 0.85),
+        0 0 0 1px rgba(148, 163, 184, 0.14),
+        inset 0 1px 0 0 rgba(226, 232, 240, 0.08);
+    }
+
+    .frosted-input {
+      background-color: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(71, 85, 105, 0.85);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .frosted-input:focus {
+      background-color: rgba(15, 23, 42, 0.98);
+      border-color: #22d3ee;
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+      outline: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-fade-up,
+      .animate-modal-in,
+      .note-card-enter {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .typewriter-cursor {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#0f172a] text-slate-100 antialiased selection:bg-cyan-400/25 selection:text-cyan-200">
+
+  <!-- ===================================================================== -->
+  <!-- 0. FIXED VIEWPORT ATMOSPHERE CANVAS (WEATHER + LOCKED SEASONAL SNOW)  -->
+  <!-- ===================================================================== -->
+  <canvas id="global-atmosphere-canvas" class="atmosphere-canvas fixed inset-0 z-[15]" aria-hidden="true"></canvas>
+
+  <!-- ===================================================================== -->
+  <!-- 1. CLEAN DIRECT AUTH VIEW: SIGN IN & REGISTER (ZERO ADMIN HINTS)      -->
+  <!-- ===================================================================== -->
+  <div id="auth-view" class="min-h-screen hero-surface relative flex flex-col justify-between overflow-hidden">
+    <div class="absolute inset-0 dot-pattern opacity-20 pointer-events-none"></div>
+
+    <!-- Header: Brand + Live Clock/Weather + Bilingual Toggle -->
+    <header class="relative z-20 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-cyan-400 to-emerald-600 text-slate-950 flex items-center justify-center shadow-sm shadow-cyan-500/25 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v5.172a2 2 0 01-.586 1.414l-4.828 4.828A2 2 0 004 15.828V18a2 2 0 002 2h12a2 2 0 002-2v-2.172a2 2 0 00-.586-1.414l-4.828-4.828A2 2 0 0114 8.172V3" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 14.5h11" />
+          </svg>
+        </div>
+        <span class="font-extrabold text-xl tracking-tight text-white truncate">
+          Note<span class="text-cyan-300">station</span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#1e293b]/90 backdrop-blur-md border border-slate-700/80 text-xs font-semibold text-slate-200">
+          <span class="weather-phase-emoji">☀️</span>
+          <span class="live-clock-time font-mono font-bold text-cyan-300">00:00:00</span>
+          <span class="text-slate-600">•</span>
+          <span class="weather-phase-label text-slate-300 truncate max-w-[140px]"></span>
+        </div>
+
+        <div class="inline-flex items-center rounded-xl bg-[#1e293b]/90 backdrop-blur-md border border-slate-700/80 p-1 text-xs font-bold" role="group" aria-label="Language Selector">
+          <button type="button" data-lang-btn="si" onclick="setLanguage('si')" class="lang-toggle-btn px-2.5 py-1 rounded-lg transition-all">සිං</button>
+          <button type="button" data-lang-btn="en" onclick="setLanguage('en')" class="lang-toggle-btn px-2.5 py-1 rounded-lg transition-all">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Direct Sign In & Register Card -->
+    <main class="relative z-20 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="text-center max-w-md mx-auto mb-5 animate-fade-up">
+        <div class="inline-flex items-center gap-2 bg-[#1e293b]/90 backdrop-blur-md border border-slate-700/80 rounded-full px-3.5 py-1 text-xs font-semibold text-cyan-300 mb-3">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span data-i18n="authPill">අ.පො.ස. උසස් පෙළ රසායන විද්‍යාව</span>
+        </div>
+        <h1 id="auth-heading" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Notestation වෙත පිවිසෙන්න</h1>
+        <p id="auth-subtitle" class="text-xs sm:text-sm text-slate-300 mt-1.5">ඔබගේ Email ලිපිනය සහ Password එක ඇතුළත් කර ගිණුමට පිවිසෙන්න.</p>
+      </div>
+
+      <div class="max-w-md mx-auto animate-fade-up">
+        <div id="auth-board-card" class="frosted-card border border-slate-700/80 rounded-3xl p-6 sm:p-7">
+          <div id="auth-mode-tabs" class="grid grid-cols-2 gap-1.5 bg-[#0f172a]/95 p-1.5 rounded-2xl mb-6 border border-slate-800/90">
+            <button
+              id="tab-signin"
+              type="button"
+              onclick="switchAuthMode('login')"
+              data-i18n="tabSignIn"
+              class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 shadow-sm"
+            >පිවිසෙන්න</button>
+            <button
+              id="tab-register"
+              type="button"
+              onclick="switchAuthMode('register')"
+              data-i18n="tabRegister"
+              class="py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white"
+            >ලියාපදිංචි වන්න</button>
+          </div>
+
+          <!-- Sign In Form -->
+          <form id="login-form" class="space-y-4">
+            <div id="login-error-box" class="hidden text-xs font-semibold text-rose-200 bg-rose-500/15 border border-rose-500/40 rounded-xl px-3.5 py-2.5"></div>
+
+            <div>
+              <label for="login-email-input" data-i18n="labelEmail" class="block text-xs font-semibold text-slate-300 mb-1.5">Email ලිපිනය</label>
+              <div class="relative">
+                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                </span>
+                <input
+                  id="login-email-input"
+                  type="email"
+                  required
+                  autocomplete="email"
+                  data-i18n-placeholder="placeholderEmail"
+                  placeholder="name@example.com"
+                  class="frosted-input w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl text-white placeholder-slate-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="login-password-input" data-i18n="labelPassword" class="block text-xs font-semibold text-slate-300 mb-1.5">Password</label>
+              <div class="relative">
+                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                </span>
+                <input
+                  id="login-password-input"
+                  type="password"
+                  required
+                  autocomplete="current-password"
+                  data-i18n-placeholder="placeholderPassword"
+                  placeholder="Password ඇතුළත් කරන්න"
+                  class="frosted-input w-full pl-10 pr-20 py-2.5 text-sm rounded-xl text-white placeholder-slate-500"
+                />
+                <button
+                  type="button"
+                  data-password-toggle="login-password-input"
+                  onclick="togglePasswordField('login-password-input', this)"
+                  data-i18n="btnShow"
+                  class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-white px-2 py-1 rounded-lg transition-colors"
+                >පෙන්වන්න</button>
+              </div>
+            </div>
+
+            <button
+              id="login-submit-btn"
+              type="submit"
+              data-i18n="btnSignIn"
+              class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 text-sm font-extrabold transition-all active:scale-[0.99] shadow-md shadow-cyan-500/20"
+            >පිවිසෙන්න</button>
+          </form>
+
+          <!-- Registration Form (Student/User Emails Only; Blocks Authorized Admin Emails Generically) -->
+          <form id="register-form" class="hidden space-y-4">
+            <div id="register-error-box" class="hidden text-xs font-semibold text-rose-200 bg-rose-500/15 border border-rose-500/40 rounded-xl px-3.5 py-2.5"></div>
+
+            <div>
+              <label for="register-name-input" data-i18n="labelFullName" class="block text-xs font-semibold text-slate-300 mb-1.5">සම්පූර්ණ නම</label>
+              <div class="relative">
+                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  </svg>
+                </span>
+                <input
+                  id="register-name-input"
+                  type="text"
+                  required
+                  autocomplete="name"
+                  data-i18n-placeholder="placeholderFullName"
+                  placeholder="ඔබගේ සම්පූර්ණ නම ඇතුළත් කරන්න"
+                  class="frosted-input w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl text-white placeholder-slate-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="register-email-input" data-i18n="labelEmail" class="block text-xs font-semibold text-slate-300 mb-1.5">Email ලිපිනය</label>
+              <div class="relative">
+                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                </span>
+                <input
+                  id="register-email-input"
+                  type="email"
+                  required
+                  autocomplete="email"
+                  data-i18n-placeholder="placeholderEmail"
+                  placeholder="name@example.com"
+                  class="frosted-input w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl text-white placeholder-slate-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="register-password-input" data-i18n="labelPassword" class="block text-xs font-semibold text-slate-300 mb-1.5">Password</label>
+              <div class="relative">
+                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                </span>
+                <input
+                  id="register-password-input"
+                  type="password"
+                  required
+                  minlength="6"
+                  autocomplete="new-password"
+                  data-i18n-placeholder="placeholderNewPassword"
+                  placeholder="අවම අක්ෂර 6ක Password එකක්"
+                  class="frosted-input w-full pl-10 pr-20 py-2.5 text-sm rounded-xl text-white placeholder-slate-500"
+                />
+                <button
+                  type="button"
+                  data-password-toggle="register-password-input"
+                  onclick="togglePasswordField('register-password-input', this)"
+                  data-i18n="btnShow"
+                  class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-white px-2 py-1 rounded-lg transition-colors"
+                >පෙන්වන්න</button>
+              </div>
+            </div>
+
+            <div>
+              <label for="register-confirm-input" data-i18n="labelConfirmPassword" class="block text-xs font-semibold text-slate-300 mb-1.5">Password තහවුරු කරන්න</label>
+              <div class="relative">
+                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </span>
+                <input
+                  id="register-confirm-input"
+                  type="password"
+                  required
+                  minlength="6"
+                  autocomplete="new-password"
+                  data-i18n-placeholder="placeholderConfirmPassword"
+                  placeholder="Password එක නැවත ඇතුළත් කරන්න"
+                  class="frosted-input w-full pl-10 pr-3.5 py-2.5 text-sm rounded-xl text-white placeholder-slate-500"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              data-i18n="btnCreateAccount"
+              class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 text-sm font-extrabold transition-all active:scale-[0.99] shadow-md shadow-cyan-500/20"
+            >ගිණුම සාදන්න</button>
+          </form>
+
+          <!-- 6-Digit Email OTP Verification Form -->
+          <form id="otp-verification-form" class="hidden space-y-4">
+            <div class="rounded-2xl bg-[#0f172a] border border-cyan-400/30 p-3.5 text-xs text-slate-300">
+              <div class="flex items-center justify-between gap-2">
+                <span data-i18n="otpTitle" class="font-bold text-cyan-300">Email Verification Code</span>
+                <span id="otp-countdown-label" class="font-mono font-bold text-amber-300">01:00</span>
+              </div>
+              <p class="mt-1 leading-relaxed">
+                <span data-i18n="otpSentPrefix">ඉලක්කම් 6ක තහවුරු කිරීමේ කේතය යවන ලදී: </span>
+                <span id="otp-target-email" class="font-bold text-white"></span>
+              </p>
+            </div>
+
+            <div id="otp-mail-dispatch-banner" class="hidden rounded-2xl bg-cyan-500/10 border border-cyan-400/35 p-3.5 text-xs text-cyan-100">
+              <div class="flex items-center justify-between gap-2">
+                <span id="otp-mail-dispatch-status" class="font-bold text-cyan-200"></span>
+                <button
+                  type="button"
+                  onclick="copyPendingOtpCode()"
+                  data-i18n="btnCopyCode"
+                  class="px-2.5 py-1 rounded-lg bg-[#0f172a]/90 hover:bg-[#0f172a] text-[11px] font-bold text-emerald-300 border border-emerald-400/30 transition-colors shrink-0"
+                >Copy Code</button>
+              </div>
+              <p id="otp-mail-dispatch-detail" class="mt-1.5 text-slate-200 leading-relaxed font-semibold"></p>
+            </div>
+
+            <div id="otp-error-box" class="hidden text-xs font-semibold text-rose-200 bg-rose-500/15 border border-rose-500/40 rounded-xl px-3.5 py-2.5"></div>
+
+            <div>
+              <label for="otp-code-input" data-i18n="labelOtpCode" class="block text-xs font-semibold text-slate-300 mb-1.5">ඉලක්කම් 6ක Verification Code එක</label>
+              <input
+                id="otp-code-input"
+                type="text"
+                inputmode="numeric"
+                maxlength="6"
+                pattern="[0-9]{6}"
+                autocomplete="one-time-code"
+                placeholder="000000"
+                class="w-full px-3.5 py-3 text-center text-xl font-mono font-extrabold tracking-[0.45em] rounded-xl bg-[#0f172a] border border-slate-600 text-cyan-300 placeholder-slate-600 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:outline-none transition-all"
+              />
+            </div>
+
+            <button
+              type="submit"
+              data-i18n="btnVerifyOtp"
+              class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 text-sm font-extrabold transition-all active:scale-[0.99] shadow-sm shadow-cyan-500/20"
+            >කේතය තහවුරු කර පිවිසෙන්න</button>
+
+            <div class="flex items-center justify-between pt-1 text-xs">
+              <button
+                type="button"
+                onclick="backToEmailLoginStep()"
+                data-i18n="btnBack"
+                class="font-semibold text-slate-400 hover:text-white transition-colors"
+              >← ආපසු යන්න</button>
+              <button
+                id="resend-otp-btn"
+                type="button"
+                onclick="resendEmailVerificationCode()"
+                data-i18n="btnResendOtp"
+                class="font-bold text-cyan-300 hover:text-cyan-200 transition-colors"
+              >කේතය නැවත යවන්න</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <footer data-i18n="footerCopyright" class="relative z-20 py-5 px-4 text-center text-xs text-slate-500">
+      © 2026 Notestation. අ.පො.ස. උසස් පෙළ රසායන විද්‍යා සටහන්.
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 1B. TYPEWRITER WELCOME TRANSITION ("Welcome to Notestation")          -->
+  <!-- ===================================================================== -->
+  <div id="welcome-transition-screen" class="hidden fixed inset-0 z-[65] bg-[#0f172a]/95 backdrop-blur-md flex flex-col items-center justify-center px-4 text-center">
+    <div class="max-w-xl w-full frosted-card border border-slate-700/85 rounded-3xl p-8 sm:p-10 shadow-2xl">
+      <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 flex items-center justify-center mx-auto mb-4">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v5.172a2 2 0 01-.586 1.414l-4.828 4.828A2 2 0 004 15.828V18a2 2 0 002 2h12a2 2 0 002-2v-2.172a2 2 0 00-.586-1.414l-4.828-4.828A2 2 0 0114 8.172V3" />
+        </svg>
+      </div>
+      <p class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight min-h-[2.6rem]">
+        <span id="welcome-typewriter-text"></span><span class="typewriter-cursor" aria-hidden="true"></span>
+      </p>
+      <p id="welcome-typewriter-sub" class="text-xs sm:text-sm text-slate-300 mt-3"></p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. MAIN DASHBOARD VIEW                                                -->
+  <!-- ===================================================================== -->
+  <div id="app-view" class="hidden relative z-10">
+    <div class="fixed top-0 left-0 right-0 h-1 z-[60] pointer-events-none bg-transparent">
+      <div id="scroll-progress-bar" class="h-full w-0 bg-gradient-to-r from-emerald-400 via-cyan-400 to-amber-400 transition-[width] duration-75"></div>
+    </div>
+
+    <!-- OTP-Gated Management Top Bar -->
+    <div id="elevated-top-bar" class="hidden bg-[#0b1120]/95 text-slate-100 border-b border-emerald-500/35 sticky top-0 z-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div class="flex items-center gap-2 font-medium min-w-0">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+          <span id="elevated-account-label" class="text-slate-300 truncate"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="openNoteModal()"
+            data-i18n="btnUploadPdf"
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/35 text-xs font-semibold transition-colors"
+          >+ PDF උඩුගත කරන්න</button>
+          <a
+            href="#access-panel-section"
+            data-i18n="navAccessSettings"
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#1e293b] hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition-colors"
+          >පාලන සැකසුම්</a>
+          <button
+            type="button"
+            onclick="signOutSession()"
+            data-i18n="btnSignOut"
+            class="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#1e293b] hover:bg-rose-500/80 text-slate-200 hover:text-white border border-slate-700 text-xs font-semibold transition-colors"
+          >ඉවත් වන්න</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticky Navigation Header -->
+    <header class="sticky top-0 z-40 bg-[#0f172a]/92 backdrop-blur-md border-b border-slate-800/90">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16 md:h-[72px] gap-2 sm:gap-3">
+          <a href="#home" class="flex items-center gap-2.5 shrink-0 group">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-cyan-400 to-emerald-600 text-slate-950 flex items-center justify-center shadow-sm shadow-cyan-500/25 group-hover:scale-105 transition-transform">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6m-5 0v5.172a2 2 0 01-.586 1.414l-4.828 4.828A2 2 0 004 15.828V18a2 2 0 002 2h12a2 2 0 002-2v-2.172a2 2 0 00-.586-1.414l-4.828-4.828A2 2 0 0114 8.172V3" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 14.5h11" />
+              </svg>
+            </div>
+            <div class="leading-tight">
+              <span class="block font-extrabold text-lg sm:text-xl tracking-tight text-white">
+                Note<span class="text-cyan-300">station</span>
+              </span>
+              <span data-i18n="brandSubtitle" class="hidden xl:block text-[11px] font-semibold text-slate-400">අ.පො.ස. උසස් පෙළ රසායන විද්‍යාව</span>
+            </div>
+          </a>
+
+          <nav class="hidden md:flex items-center gap-1" aria-label="Primary Navigation">
+            <a href="#home" data-i18n="navHome" class="px-3 py-2 rounded-lg text-sm font-semibold text-cyan-300 bg-cyan-500/15 border border-cyan-400/25 transition-colors">මුල් පිටුව</a>
+            <a href="#units-section" data-i18n="navUnits" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-[#1e293b] transition-colors">ඒකක (Units)</a>
+            <a href="#notes-section" data-i18n="navNotes" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-[#1e293b] transition-colors">සටහන්</a>
+            <a href="#access-panel-section" id="nav-elevated-link" data-i18n="navAccessSettings" class="hidden px-3 py-2 rounded-lg text-sm font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-400/25 hover:bg-emerald-500/25 transition-colors">පාලන සැකසුම්</a>
+          </nav>
+
+          <div class="flex items-center gap-2">
+            <!-- Live Local Clock + Weather Badge -->
+            <div class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#1e293b]/95 border border-slate-700/80 text-xs font-semibold text-slate-200">
+              <span class="weather-phase-emoji">☀️</span>
+              <span class="live-clock-time font-mono font-bold text-cyan-300">00:00:00</span>
+              <span class="text-slate-600">•</span>
+              <span class="weather-phase-label text-slate-300 truncate max-w-[130px]"></span>
+            </div>
+
+            <div id="header-elevated-actions" class="hidden items-center gap-2">
+              <button
+                type="button"
+                onclick="openNoteModal()"
+                data-i18n="btnUploadPdf"
+                class="inline-flex items-center gap-1.5 bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow-sm shadow-emerald-500/20 transition-all active:scale-[0.98]"
+              >+ PDF උඩුගත කරන්න</button>
+            </div>
+
+            <div class="inline-flex items-center rounded-xl bg-[#1e293b]/95 border border-slate-700/80 p-1 text-xs font-bold" role="group" aria-label="Language Selector">
+              <button type="button" data-lang-btn="si" onclick="setLanguage('si')" class="lang-toggle-btn px-2 py-1 rounded-lg transition-all">සිං</button>
+              <button type="button" data-lang-btn="en" onclick="setLanguage('en')" class="lang-toggle-btn px-2 py-1 rounded-lg transition-all">EN</button>
+            </div>
+
+            <span id="header-user-pill" class="hidden lg:inline-flex items-center px-2.5 py-1.5 rounded-xl bg-[#1e293b]/95 border border-slate-700/70 text-xs font-semibold text-slate-300 max-w-[140px] truncate"></span>
+
+            <button
+              type="button"
+              onclick="signOutSession()"
+              data-i18n="btnSignOut"
+              class="inline-flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-[#1e293b] bg-[#1e293b]/80 border border-slate-700/80 text-xs font-semibold px-3 py-2 rounded-xl transition-all"
+            >ඉවත් වන්න</button>
+
+            <button id="mobile-menu-toggle" type="button" aria-label="Menu" class="md:hidden p-2 rounded-xl text-slate-300 hover:text-white hover:bg-[#1e293b] transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="mobile-menu" class="hidden md:hidden bg-[#1e293b] border-t border-slate-700/80 px-4 pt-3 pb-4 space-y-1.5 shadow-xl">
+        <a href="#home" data-i18n="navHome" class="mobile-nav-item block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-cyan-300 bg-cyan-500/15">මුල් පිටුව</a>
+        <a href="#units-section" data-i18n="navUnits" class="mobile-nav-item block px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-[#0f172a]">ඒකක (Units)</a>
+        <a href="#notes-section" data-i18n="navNotes" class="mobile-nav-item block px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-200 hover:bg-[#0f172a]">සටහන්</a>
+        <a href="#access-panel-section" id="mobile-nav-elevated-link" data-i18n="navAccessSettings" class="mobile-nav-item hidden block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-emerald-300 bg-emerald-500/15">පාලන සැකසුම්</a>
+        <button type="button" onclick="signOutSession()" data-i18n="btnSignOut" class="w-full text-left block px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-[#0f172a]">ඉවත් වන්න</button>
+      </div>
+    </header>
+
+    <!-- Hero Section with Live Local Time, Date & Weather -->
+    <section id="home" class="hero-surface border-b border-slate-800/90 relative overflow-hidden">
+      <div class="absolute inset-0 dot-pattern opacity-20 pointer-events-none"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 relative z-10">
+        <div class="max-w-3xl mx-auto text-center">
+          <div class="inline-flex flex-wrap items-center justify-center gap-2 bg-[#1e293b]/95 border border-slate-700/85 rounded-full px-4 py-1.5 mb-5 shadow-sm animate-fade-up">
+            <span class="weather-phase-emoji text-sm">☀️</span>
+            <span class="live-clock-time font-mono text-xs font-extrabold text-cyan-300">00:00:00</span>
+            <span class="text-slate-600 text-xs">•</span>
+            <span class="live-date-label text-xs font-semibold text-slate-300"></span>
+            <span class="text-slate-600 text-xs">•</span>
+            <span class="weather-phase-label text-xs font-bold text-amber-300"></span>
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-[1.18] animate-fade-up">
+            <span data-i18n="heroTitlePrefix">උසස් පෙළ රසායන විද්‍යා සටහන් — </span><span class="text-cyan-300">Notestation</span>
+          </h1>
+
+          <p data-i18n="heroSubtitle" class="mt-4 text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed animate-fade-up">
+            ශ්‍රී ලංකා අ.පො.ස. උසස් පෙළ රසායන විද්‍යාව විෂය නිර්දේශයට අනුව සකස් කළ කෙටි සටහන්, ඒකක සාරාංශ සහ PDF පාඩම් පත්‍ර පහසුවෙන් පරිශීලනය කරන්න.
+          </p>
+
+          <!-- Search Bar with Instant Clear Button -->
+          <form id="hero-search-form" class="mt-7 max-w-xl mx-auto animate-fade-up">
+            <div class="relative flex items-center bg-[#1e293b]/95 rounded-2xl shadow-lg shadow-slate-950/50 border border-slate-700/90 focus-within:border-cyan-400 focus-within:ring-4 focus-within:ring-cyan-400/15 transition-all p-1.5">
+              <div class="pl-3.5 pr-2 text-slate-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              <input
+                id="search-input"
+                type="search"
+                data-i18n-placeholder="searchPlaceholder"
+                placeholder="ඒකකය, මාතෘකාව, ප්‍රතික්‍රියාව හෝ PDF නම සොයන්න..."
+                aria-label="Search Chemistry Notes"
+                class="w-full bg-transparent text-sm sm:text-base text-white placeholder-slate-400 focus:outline-none py-2 px-1"
+              />
+              <button
+                id="clear-search-btn"
+                type="button"
+                onclick="clearSearch()"
+                aria-label="Clear Search"
+                class="hidden text-slate-400 hover:text-white hover:bg-[#0f172a] w-7 h-7 rounded-lg flex items-center justify-center transition-colors mr-1 shrink-0"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+              <button
+                type="submit"
+                data-i18n="btnSearch"
+                class="bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 text-xs sm:text-sm font-bold px-4 sm:px-5 py-2.5 rounded-xl transition-colors shrink-0"
+              >සොයන්න</button>
+            </div>
+          </form>
+
+          <!-- Stats Strip -->
+          <div class="mt-8 grid grid-cols-3 gap-3 max-w-md mx-auto animate-fade-up">
+            <div class="frosted-card border border-slate-700/80 rounded-2xl py-3 px-2 shadow-sm">
+              <div id="stat-total-notes" class="text-lg sm:text-xl font-extrabold text-white">0</div>
+              <div data-i18n="statTotalNotes" class="text-[11px] font-medium text-slate-400">මුළු සටහන්</div>
+            </div>
+            <div class="frosted-card border border-slate-700/80 rounded-2xl py-3 px-2 shadow-sm">
+              <div id="stat-total-units" class="text-lg sm:text-xl font-extrabold text-cyan-300">14</div>
+              <div data-i18n="statTotalUnits" class="text-[11px] font-medium text-slate-400">විෂය ඒකක</div>
+            </div>
+            <div class="frosted-card border border-slate-700/80 rounded-2xl py-3 px-2 shadow-sm">
+              <div id="stat-saved-notes" class="text-lg sm:text-xl font-extrabold text-amber-300">0</div>
+              <div data-i18n="statSavedNotes" class="text-[11px] font-medium text-slate-400">සුරැකි සටහන්</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Syllabus Units Strip -->
+    <section id="units-section" class="py-9 bg-[#0f172a]/85 border-b border-slate-800/90 relative">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
+          <div>
+            <span data-i18n="unitsEyebrow" class="text-xs font-bold uppercase tracking-wider text-cyan-400">විෂය නිර්දේශ ඒකක (01 – 14)</span>
+            <h2
+              data-typewriter-text
+              data-i18n="unitsHeading"
+              class="text-xl sm:text-2xl font-extrabold text-white mt-0.5 min-h-[1.85rem]"
+            >ඒකකය අනුව සටහන් තෝරන්න</h2>
+          </div>
+          <button
+            id="reset-unit-btn"
+            type="button"
+            onclick="selectUnit('')"
+            data-i18n="btnAllUnits"
+            class="hidden self-start sm:self-auto text-xs font-semibold text-cyan-300 hover:text-cyan-200 bg-cyan-500/15 border border-cyan-400/25 px-3 py-1.5 rounded-lg transition-colors"
+          >සියලු ඒකක පෙන්වන්න</button>
+        </div>
+
+        <div id="unit-pills-container" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-2"></div>
+      </div>
+    </section>
+
+    <!-- Notes Section: Branch Tabs, Unit Dropdown, Saved Only & Sort -->
+    <section id="notes-section" class="py-12 bg-[#0f172a]/80 min-h-[420px] relative">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-5">
+          <h2
+            data-typewriter-text
+            data-i18n="notesSectionHeading"
+            class="text-xl sm:text-2xl font-extrabold text-white min-h-[1.85rem]"
+          >රසායන විද්‍යා PDF සටහන්</h2>
+        </div>
+
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+          <div id="branch-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0" role="tablist" aria-label="Chemistry Branches">
+            <button type="button" role="tab" data-branch="All" onclick="selectBranch('All')" data-i18n="tabAllNotes" class="branch-tab px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all">සියලු සටහන්</button>
+            <button type="button" role="tab" data-branch="Physical" onclick="selectBranch('Physical')" data-i18n="branchPhysical" class="branch-tab px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all">Physical</button>
+            <button type="button" role="tab" data-branch="Inorganic" onclick="selectBranch('Inorganic')" data-i18n="branchInorganic" class="branch-tab px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all">Inorganic</button>
+            <button type="button" role="tab" data-branch="Organic" onclick="selectBranch('Organic')" data-i18n="branchOrganic" class="branch-tab px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all">Organic</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="results-count-label" class="text-xs sm:text-sm font-medium text-slate-400 mr-1"></span>
+
+            <select
+              id="unit-filter-select"
+              aria-label="Filter by Unit"
+              onchange="selectUnit(this.value)"
+              class="text-xs sm:text-sm font-semibold text-slate-200 bg-[#1e293b]/95 border border-slate-700 rounded-xl px-3 py-2 focus:border-cyan-400 focus:outline-none cursor-pointer"
+            ></select>
+
+            <button
+              id="saved-filter-toggle"
+              type="button"
+              onclick="toggleSavedFilter()"
+              class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl border transition-all bg-[#1e293b]/95 text-slate-300 hover:text-white border-slate-700"
+            >
+              <svg class="w-4 h-4 text-amber-300" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+              </svg>
+              <span data-i18n="tabSavedOnly">Saved Only</span>
+              <span id="saved-toggle-count" class="text-[11px] px-1.5 py-0.5 rounded-full bg-[#0f172a] text-amber-300 border border-slate-700">0</span>
+            </button>
+
+            <select
+              id="sort-select"
+              aria-label="Sort Notes"
+              onchange="handleSortChange(this.value)"
+              class="text-xs sm:text-sm font-semibold text-slate-200 bg-[#1e293b]/95 border border-slate-700 rounded-xl px-3 py-2 focus:border-cyan-400 focus:outline-none cursor-pointer"
+            >
+              <option value="newest" data-i18n="sortNewest">Sort: Newest</option>
+              <option value="title" data-i18n="sortTitle">Sort: Title A–Z</option>
+              <option value="unit" data-i18n="sortUnit">Sort: Unit</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="notes-grid" class="mt-7 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+
+        <div id="empty-state" class="hidden mt-10 frosted-card rounded-2xl border border-slate-700/80 p-10 sm:p-12 text-center max-w-lg mx-auto shadow-sm">
+          <div class="w-14 h-14 rounded-2xl bg-[#0f172a] border border-slate-700 text-cyan-300 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <h3 id="empty-state-title" class="text-lg font-bold text-white"></h3>
+          <p id="empty-state-desc" class="text-sm text-slate-400 mt-1.5"></p>
+          <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+            <button
+              type="button"
+              onclick="resetAllFilters()"
+              data-i18n="btnResetFilters"
+              class="px-4 py-2.5 rounded-xl bg-[#0f172a] hover:bg-slate-800 text-slate-200 border border-slate-700 text-sm font-semibold transition-colors"
+            >පෙරහන් Reset කරන්න</button>
+            <button
+              id="empty-upload-btn"
+              type="button"
+              onclick="openNoteModal()"
+              data-i18n="btnUploadFirstPdf"
+              class="hidden px-4 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-sm font-bold transition-colors"
+            >+ පළමු PDF එක උඩුගත කරන්න</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OTP-Gated Management Panel -->
+    <section id="access-panel-section" class="hidden py-12 bg-[#0b1120]/90 border-t border-slate-800 relative">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="frosted-card rounded-3xl border border-slate-700/80 p-6 sm:p-8 shadow-sm space-y-8">
+          <div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-slate-700/70">
+              <div>
+                <span data-i18n="accessEyebrow" class="text-xs font-bold uppercase tracking-wider text-emerald-400">ගිණුම් පාලනය</span>
+                <h2
+                  data-typewriter-text
+                  data-i18n="accessHeading"
+                  class="text-xl sm:text-2xl font-extrabold text-white mt-0.5 min-h-[1.85rem]"
+                >අවසර ලත් Email ලැයිස්තුව</h2>
+                <p data-i18n="accessDesc" class="text-xs sm:text-sm text-slate-400 mt-1">
+                  සටහන් උඩුගත කිරීමට සහ කළමනාකරණය කිරීමට අවසර ඇති Email ලිපිනයන් කළමනාකරණය කරන්න.
+                </p>
+              </div>
+              <button
+                type="button"
+                onclick="openNoteModal()"
+                data-i18n="btnUploadPdf"
+                class="self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs sm:text-sm font-bold transition-colors"
+              >+ PDF උඩුගත කරන්න</button>
+            </div>
+
+            <form id="add-access-email-form" class="mt-5 flex flex-col sm:flex-row gap-3">
+              <input
+                id="new-access-email-input"
+                type="email"
+                required
+                data-i18n-placeholder="placeholderAuthorizeEmail"
+                placeholder="අවසර දීමට අවශ්‍ය Email ලිපිනය ඇතුළත් කරන්න"
+                class="flex-1 px-3.5 py-2.5 text-sm rounded-xl bg-[#0f172a] border border-slate-600 text-white placeholder-slate-500 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 focus:outline-none"
+              />
+              <button
+                type="submit"
+                data-i18n="btnAddEmail"
+                class="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-sm font-bold transition-colors shrink-0"
+              >Email එකතු කරන්න</button>
+            </form>
+            <p id="access-email-feedback" class="hidden mt-2 text-xs font-semibold"></p>
+
+            <div id="access-email-list" class="mt-5 space-y-2.5"></div>
+          </div>
+
+          <div class="pt-6 border-t border-slate-700/70">
+            <span data-i18n="gatewayEyebrow" class="text-xs font-bold uppercase tracking-wider text-cyan-400">Email Verification Delivery</span>
+            <h3 data-i18n="gatewayHeading" class="text-base sm:text-lg font-extrabold text-white mt-0.5">Webhook / EmailJS සැකසුම් (විකල්ප)</h3>
+            <p data-i18n="gatewayDesc" class="text-xs text-slate-400 mt-1">
+              බාහිර Email Webhook හෝ EmailJS endpoint එකක් සකසා ඇත්නම් එමගින් ද කේතය යවයි; නැතිනම් ක්ෂණිකව browser තුළ කේතය පෙන්වයි.
+            </p>
+
+            <form id="mail-gateway-form" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="sm:col-span-2">
+                <label for="gateway-webhook-url" class="block text-xs font-semibold text-slate-300 mb-1">Webhook / Mail Endpoint URL</label>
+                <input
+                  id="gateway-webhook-url"
+                  type="url"
+                  placeholder="https://example.com/send-otp"
+                  class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-[#0f172a] border border-slate-600 text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label for="gateway-service-id" class="block text-xs font-semibold text-slate-300 mb-1">Service ID</label>
+                <input
+                  id="gateway-service-id"
+                  type="text"
+                  placeholder="service_id"
+                  class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-[#0f172a] border border-slate-600 text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label for="gateway-template-id" class="block text-xs font-semibold text-slate-300 mb-1">Template ID</label>
+                <input
+                  id="gateway-template-id"
+                  type="text"
+                  placeholder="template_id"
+                  class="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl bg-[#0f172a] border border-slate-600 text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none"
+                />
+              </div>
+              <div class="sm:col-span-2 flex items-center justify-between gap-3 pt-1">
+                <span id="gateway-save-feedback" data-i18n="settingsSaved" class="text-xs font-semibold text-emerald-300 hidden">සැකසුම් සුරකින ලදී.</span>
+                <button
+                  type="submit"
+                  data-i18n="btnSaveSettings"
+                  class="ml-auto px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 text-xs sm:text-sm font-bold transition-colors"
+                >සැකසුම් සුරකින්න</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-[#0b1120]/95 text-slate-300 border-t border-slate-800 relative">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-slate-800">
+          <div>
+            <span class="font-extrabold text-xl text-white tracking-tight">
+              Note<span class="text-cyan-300">station</span>
+            </span>
+            <p data-i18n="footerTagline" class="text-xs sm:text-sm text-slate-400 mt-1">
+              ශ්‍රී ලංකා අ.පො.ස. උසස් පෙළ රසායන විද්‍යා සටහන් පෝටලය
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+            <a href="#home" data-i18n="navHome" class="hover:text-cyan-300 transition-colors">මුල් පිටුව</a>
+            <a href="#units-section" data-i18n="navUnits" class="hover:text-cyan-300 transition-colors">ඒකක</a>
+            <a href="#notes-section" data-i18n="navNotes" class="hover:text-cyan-300 transition-colors">සටහන්</a>
+          </div>
+        </div>
+        <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+          <p data-i18n="footerCopyright">© 2026 Notestation. අ.පො.ස. උසස් පෙළ රසායන විද්‍යා සටහන්.</p>
+          <p>G.C.E. A/L Chemistry</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. UPLOAD / EDIT PDF NOTE MODAL                                       -->
+  <!-- ===================================================================== -->
+  <div id="note-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="note-modal-title">
+    <div class="frosted-card border border-slate-700 rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl my-8 animate-modal-in">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-700/80">
+        <div>
+          <span data-i18n="modalPdfEyebrow" class="text-xs font-bold uppercase tracking-wider text-emerald-400">PDF සටහන් කළමනාකරණය</span>
+          <h3 id="note-modal-title" class="text-xl font-extrabold text-white"></h3>
+        </div>
+        <button type="button" onclick="closeNoteModal()" aria-label="Close" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-[#0f172a] transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="note-form" class="mt-5 space-y-4">
+        <input type="hidden" id="edit-note-id" />
+
+        <div id="note-form-error" class="hidden text-xs font-semibold text-rose-200 bg-rose-500/15 border border-rose-500/40 rounded-xl px-3.5 py-2.5"></div>
+
+        <div>
+          <label for="note-title" data-i18n="labelNoteTitle" class="block text-xs font-bold text-slate-300 mb-1.5">සටහනේ මාතෘකාව *</label>
+          <input
+            id="note-title"
+            type="text"
+            required
+            data-i18n-placeholder="placeholderNoteTitle"
+            placeholder="උදා: රසායනික සමතුලිතතාව — කෙටි සටහන"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#0f172a] border border-slate-600 text-white placeholder-slate-500 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:outline-none"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="note-branch" data-i18n="labelBranch" class="block text-xs font-bold text-slate-300 mb-1.5">රසායන විද්‍යා ශාඛාව *</label>
+            <select
+              id="note-branch"
+              required
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#0f172a] border border-slate-600 text-white focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:outline-none"
+            >
+              <option value="Physical">Physical Chemistry</option>
+              <option value="Inorganic">Inorganic Chemistry</option>
+              <option value="Organic">Organic Chemistry</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="note-unit" data-i18n="labelUnit" class="block text-xs font-bold text-slate-300 mb-1.5">විෂය ඒකකය *</label>
+            <select
+              id="note-unit"
+              required
+              class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#0f172a] border border-slate-600 text-white focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:outline-none"
+            ></select>
+          </div>
+        </div>
+
+        <div>
+          <label for="note-summary" data-i18n="labelSummary" class="block text-xs font-bold text-slate-300 mb-1.5">කෙටි විස්තරය / ප්‍රධාන කරුණු</label>
+          <textarea
+            id="note-summary"
+            rows="2"
+            data-i18n-placeholder="placeholderSummary"
+            placeholder="සමීකරණ, යාන්ත්‍රණ හෝ ඒකකයේ ආවරණය වන කොටස්..."
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#0f172a] border border-slate-600 text-white placeholder-slate-500 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:outline-none"
+          ></textarea>
+        </div>
+
+        <div>
+          <label for="note-tags" data-i18n="labelTags" class="block text-xs font-bold text-slate-300 mb-1.5">Tags (කොමා මගින් වෙන් කරන්න)</label>
+          <input
+            id="note-tags"
+            type="text"
+            data-i18n-placeholder="placeholderTags"
+            placeholder="උදා: Kc, Kp, Le Chatelier, Short Note"
+            class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-[#0f172a] border border-slate-600 text-white placeholder-slate-500 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label data-i18n="labelPdfFile" class="block text-xs font-bold text-slate-300 mb-1.5">PDF ගොනුව *</label>
+          <div
+            id="pdf-dropzone"
+            class="relative border-2 border-dashed border-slate-600 hover:border-cyan-400 rounded-2xl p-4 text-center bg-[#0f172a]/70 transition-colors cursor-pointer"
+          >
+            <input id="note-pdf-file" type="file" accept="application/pdf,.pdf" class="sr-only" />
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-300 border border-cyan-400/25 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+              </div>
+              <p id="pdf-file-label" data-i18n="dropzonePrompt" class="text-xs sm:text-sm font-semibold text-slate-200">PDF ගොනුවක් තෝරන්න හෝ මෙහි ඇද දමන්න</p>
+              <p data-i18n="dropzoneHint" class="text-[11px] text-slate-400">උපරිම 25 MB PDF ගොනු • Browser storage තුළ ස්ථිරව සුරැකේ</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-200 cursor-pointer">
+            <input id="note-featured" type="checkbox" class="w-4 h-4 rounded border-slate-600 bg-[#0f172a] text-cyan-400 focus:ring-cyan-400" />
+            <span data-i18n="labelPinNote">සටහන ඉහළින් Pin කරන්න</span>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-700/80">
+          <button
+            type="button"
+            onclick="closeNoteModal()"
+            data-i18n="btnCancel"
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-[#0f172a] border border-slate-700 transition-colors"
+          >අවලංගු කරන්න</button>
+          <button
+            id="save-note-submit-btn"
+            type="submit"
+            data-i18n="btnSavePdfNote"
+            class="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-950 bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 shadow-sm transition-colors"
+          >PDF සටහන සුරකින්න</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 4. PDF PREVIEW MODAL                                                  -->
+  <!-- ===================================================================== -->
+  <div id="pdf-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="preview-modal-title">
+    <div class="frosted-card border border-slate-700 rounded-3xl w-full max-w-5xl h-[88vh] flex flex-col overflow-hidden shadow-2xl animate-modal-in">
+      <div class="flex items-center justify-between gap-3 px-5 py-4 bg-[#0f172a] border-b border-slate-800">
+        <div class="min-w-0">
+          <h3 id="preview-modal-title" class="text-base sm:text-lg font-extrabold text-white truncate">PDF Preview</h3>
+          <p id="preview-modal-subtitle" class="text-xs text-slate-400 truncate"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a
+            id="preview-open-tab-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="btnOpenNewTab"
+            class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#1e293b] hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition-colors"
+          >නව Tab එකක විවෘත කරන්න</a>
+          <button
+            id="preview-download-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 text-xs font-bold transition-colors"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span data-i18n="btnDownload">බාගත කරන්න</span>
+          </button>
+          <button
+            type="button"
+            onclick="closePreviewModal()"
+            aria-label="Close Preview"
+            class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-[#1e293b] transition-colors"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="preview-frame-container" class="flex-1 bg-[#0b1120] relative overflow-hidden">
+        <iframe id="pdf-preview-iframe" title="Chemistry PDF Note" class="w-full h-full border-0 bg-white"></iframe>
+        <embed id="pdf-preview-embed" type="application/pdf" class="hidden w-full h-full bg-white" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 5. APPLICATION SCRIPT                                                 -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ===================================================================
+      // A. Constants & Storage Keys
+      // ===================================================================
+      const PRIMARY_ADMIN_EMAIL = 'rohanajayathissa735@gmail.com';
+      const ADMIN_PASSKEY = 'Ashan#2009';
+
+      const STORAGE_LANG_KEY = 'notestation_lang_v1';
+      const STORAGE_USERS_KEY = 'NotestationUsers_v1';
+      const STORAGE_NOTES_KEY = 'notestation_al_chem_notes_v9';
+      const STORAGE_PDF_FALLBACK_KEY = 'notestation_pdf_fallback_v1';
+      const STORAGE_ACCESS_EMAILS_KEY = 'notestation_al_chem_access_emails_v9';
+      const STORAGE_BOOKMARKS_KEY = 'notestation_al_chem_bookmarks_v9';
+      const STORAGE_VIEWED_KEY = 'notestation_al_chem_viewed_v9';
+      const STORAGE_MAIL_GATEWAY_KEY = 'notestation_al_chem_mail_gateway_v1';
+
+      const SESSION_ACTIVE_USER_KEY = 'notestation_active_user_v1';
+      const SESSION_ELEVATED_KEY = 'notestation_elevated_session_v1';
+
+      const IDB_NAME = 'NotestationPDF_DB';
+      const IDB_VERSION = 1;
+      const IDB_STORE = 'pdfs';
+
+      const OTP_DURATION_MS = 60 * 1000;
+      const WELCOME_TYPEWRITER_PHRASE = 'Welcome to Notestation';
+
+      // In-memory PDF store paired with IndexedDB ('NotestationPDF_DB') + localStorage fallback
+      const pdfMemoryStore = new Map();
+
+      // ===================================================================
+      // B. Bilingual Translations (Sinhala Default + English)
+      // ===================================================================
+      const TRANSLATIONS = {
+        si: {
+          pageTitle: 'Notestation — අ.පො.ස. උසස් පෙළ රසායන විද්‍යාව',
+          brandSubtitle: 'අ.පො.ස. උසස් පෙළ රසායන විද්‍යාව',
+          authPill: 'අ.පො.ස. උසස් පෙළ රසායන විද්‍යාව',
+          authLoginHeading: 'Notestation වෙත පිවිසෙන්න',
+          authRegisterHeading: 'ගිණුමක් ලියාපදිංචි කරන්න',
+          authOtpHeading: 'Email තහවුරු කිරීම',
+          authLoginSubtitle: 'ඔබගේ Email ලිපිනය සහ Password එක ඇතුළත් කර ගිණුමට පිවිසෙන්න.',
+          authRegisterSubtitle: 'අලුත් ගිණුමක් සාදා, ඉන්පසු "පිවිසෙන්න" ඔබා Notestation වෙත පිවිසෙන්න.',
+          authOtpSubtitle: 'ඔබගේ Email ලිපිනයට යවන ලද ඉලක්කම් 6ක කේතය ඇතුළත් කරන්න.',
+          welcomeOpeningSub: name => `Dashboard වෙත සාදරයෙන් පිළිගනිමු, ${name}...`,
+          tabSignIn: 'පිවිසෙන්න',
+          tabRegister: 'ලියාපදිංචි වන්න',
+          labelFullName: 'සම්පූර්ණ නම',
+          labelEmail: 'Email ලිපිනය',
+          labelPassword: 'Password',
+          labelConfirmPassword: 'Password තහවුරු කරන්න',
+          placeholderFullName: 'ඔබගේ සම්පූර්ණ නම ඇතුළත් කරන්න',
+          placeholderEmail: 'name@example.com',
+          placeholderPassword: 'Password ඇතුළත් කරන්න',
+          placeholderNewPassword: 'අවම අක්ෂර 6ක Password එකක්',
+          placeholderConfirmPassword: 'Password එක නැවත ඇතුළත් කරන්න',
+          btnShow: 'පෙන්වන්න',
+          btnHide: 'සඟවන්න',
+          btnSignIn: 'පිවිසෙන්න',
+          btnChecking: 'පරීක්ෂා කරමින්...',
+          btnCreateAccount: 'ගිණුම සාදන්න',
+          errInvalidCredentials: 'Email ලිපිනය හෝ Password එක වැරදියි. ලියාපදිංචි වී නැතිනම් "ලියාපදිංචි වන්න" භාවිත කරන්න.',
+          errFillAllFields: 'කරුණාකර සියලුම තොරතුරු නිවැරදිව පුරවන්න.',
+          errInvalidEmail: 'කරුණාකර වලංගු Email ලිපිනයක් ඇතුළත් කරන්න.',
+          errShortPassword: 'Password එක අවම වශයෙන් අක්ෂර 6ක් විය යුතුය.',
+          errPasswordMismatch: 'Password දෙක එකිනෙකට නොගැළපේ.',
+          errEmailUnavailable: 'මෙම Email ලිපිනය භාවිත කළ නොහැක. කරුණාකර වෙනත් Email ලිපිනයක් ඇතුළත් කරන්න.',
+          msgRegisteredSwitchLogin: email => `ගිණුම සාර්ථකව සාදන ලදී (${email}). දැන් ඔබගේ Email සහ Password ඇතුළත් කර පිවිසෙන්න.`,
+          otpTitle: 'Email Verification Code',
+          otpSentPrefix: 'ඉලක්කම් 6ක තහවුරු කිරීමේ කේතය යවන ලදී: ',
+          otpSentViaGateway: 'Email ලිපිනයට කේතය යවන ලදී',
+          otpInstantNotice: 'Email Verification කේතය',
+          otpDetailGateway: (email, code) => `${email} වෙත 6-digit code එක යවන ලදී. (Code: ${code})`,
+          otpDetailInstant: (email, code) => `${email} සඳහා 6-digit verification code එක: ${code}`,
+          labelOtpCode: 'ඉලක්කම් 6ක Verification Code එක',
+          btnCopyCode: 'Copy Code',
+          btnVerifyOtp: 'කේතය තහවුරු කර පිවිසෙන්න',
+          btnBack: '← ආපසු යන්න',
+          btnResendOtp: 'කේතය නැවත යවන්න',
+          errOtpExpired: 'කේතය කල් ඉකුත් වී ඇත. "කේතය නැවත යවන්න" ඔබන්න.',
+          errOtpInvalid: 'වැරදි ඉලක්කම් 6ක කේතයකි. නැවත පරීක්ෂා කරන්න.',
+          errOtpSessionMissing: 'කරුණාකර නැවත Email සහ Password ඇතුළත් කරන්න.',
+          weatherMorning: 'උදෑසන මීදුම සහ හිරු කිරණ',
+          weatherAfternoon: 'දහවල් හිරු එළිය සහ සුළං',
+          weatherEvening: 'සන්ධ්‍යා රන්වන් ආලෝකය',
+          weatherNight: 'රාත්‍රී තරු සහ සඳ එළිය',
+          navHome: 'මුල් පිටුව',
+          navUnits: 'ඒකක (Units)',
+          navNotes: 'සටහන්',
+          navAccessSettings: 'පාලන සැකසුම්',
+          btnUploadPdf: '+ PDF උඩුගත කරන්න',
+          btnSignOut: 'ඉවත් වන්න',
+          heroTitlePrefix: 'උසස් පෙළ රසායන විද්‍යා සටහන් — ',
+          heroSubtitle: 'ශ්‍රී ලංකා අ.පො.ස. උසස් පෙළ රසායන විද්‍යාව විෂය නිර්දේශයට අනුව සකස් කළ කෙටි සටහන්, ඒකක සාරාංශ සහ PDF පාඩම් පත්‍ර පහසුවෙන් පරිශීලනය කරන්න.',
+          searchPlaceholder: 'ඒකකය, මාතෘකාව, ප්‍රතික්‍රියාව හෝ PDF නම සොයන්න...',
+          btnSearch: 'සොයන්න',
+          statTotalNotes: 'මුළු සටහන්',
+          statTotalUnits: 'විෂය ඒකක',
+          statSavedNotes: 'සුරැකි සටහන්',
+          unitsEyebrow: 'විෂය නිර්දේශ ඒකක (01 – 14)',
+          unitsHeading: 'ඒකකය අනුව සටහන් තෝරන්න',
+          notesSectionHeading: 'රසායන විද්‍යා PDF සටහන්',
+          btnAllUnits: 'සියලු ඒකක පෙන්වන්න',
+          allUnitsDropdown: 'සියලු ඒකක (01 – 14)',
+          tabAllNotes: 'සියලු සටහන්',
+          branchPhysical: 'Physical',
+          branchInorganic: 'Inorganic',
+          branchOrganic: 'Organic',
+          tabSavedOnly: 'Saved Only',
+          resultsCount: n => `සටහන් ${n}ක් පෙන්වයි`,
+          sortNewest: 'Sort: Newest',
+          sortTitle: 'Sort: Title A–Z',
+          sortUnit: 'Sort: Unit',
+          emptyNoNotesTitle: 'තවම PDF සටහන් උඩුගත කර නොමැත',
+          emptyNoNotesElevatedDesc: 'අ.පො.ස. උසස් පෙළ රසායන විද්‍යා PDF සටහන් එක් කිරීමට "+ පළමු PDF එක උඩුගත කරන්න" ඔබන්න.',
+          emptyNoNotesStudentDesc: 'නව PDF සටහන් පළ කළ විගස මෙහි දිස්වනු ඇත.',
+          emptyNoMatchTitle: 'ගැළපෙන සටහන් හමු නොවීය',
+          emptyNoMatchDesc: 'සෙවුම් වචනය, ඒකකය හෝ ශාඛාව වෙනස් කර නැවත උත්සාහ කරන්න.',
+          btnResetFilters: 'පෙරහන් Reset කරන්න',
+          btnUploadFirstPdf: '+ පළමු PDF එක උඩුගත කරන්න',
+          unitPrefix: code => `ඒකකය ${code}`,
+          badgePinned: 'Pinned',
+          badgeViewed: 'Viewed',
+          defaultNoteSummary: 'අ.පො.ස. උසස් පෙළ රසායන විද්‍යා PDF සටහන.',
+          btnPreview: 'පෙරදසුන',
+          btnOpenNewTab: 'නව Tab එකක විවෘත කරන්න',
+          btnDownload: 'බාගත කරන්න',
+          btnPin: 'Pin කරන්න',
+          btnPinned: 'Pin කර ඇත',
+          btnEdit: 'සංස්කරණය',
+          btnDelete: 'මකන්න',
+          accessEyebrow: 'ගිණුම් පාලනය',
+          accessHeading: 'අවසර ලත් Email ලැයිස්තුව',
+          accessDesc: 'සටහන් උඩුගත කිරීමට සහ කළමනාකරණය කිරීමට අවසර ඇති Email ලිපිනයන් කළමනාකරණය කරන්න.',
+          placeholderAuthorizeEmail: 'අවසර දීමට අවශ්‍ය Email ලිපිනය ඇතුළත් කරන්න',
+          btnAddEmail: 'Email එකතු කරන්න',
+          badgeProtected: 'ආරක්ෂිතයි',
+          rolePrimaryAccount: 'මූලික ගිණුම',
+          roleAuthorizedAccount: 'අවසර ලත් ගිණුම',
+          gatewayEyebrow: 'Email Verification Delivery',
+          gatewayHeading: 'Webhook / EmailJS සැකසුම් (විකල්ප)',
+          gatewayDesc: 'බාහිර Email Webhook හෝ EmailJS endpoint එකක් සකසා ඇත්නම් එමගින් ද කේතය යවයි; නැතිනම් ක්ෂණිකව browser තුළ කේතය පෙන්වයි.',
+          btnSaveSettings: 'සැකසුම් සුරකින්න',
+          settingsSaved: 'සැකසුම් සුරකින ලදී.',
+          modalPdfEyebrow: 'PDF සටහන් කළමනාකරණය',
+          modalUploadTitle: 'රසායන විද්‍යා PDF සටහනක් උඩුගත කරන්න',
+          modalEditTitle: 'PDF සටහන සංස්කරණය කරන්න',
+          labelNoteTitle: 'සටහනේ මාතෘකාව *',
+          placeholderNoteTitle: 'උදා: රසායනික සමතුලිතතාව — කෙටි සටහන',
+          labelBranch: 'රසායන විද්‍යා ශාඛාව *',
+          labelUnit: 'විෂය ඒකකය *',
+          labelSummary: 'කෙටි විස්තරය / ප්‍රධාන කරුණු',
+          placeholderSummary: 'සමීකරණ, යාන්ත්‍රණ හෝ ඒකකයේ ආවරණය වන කොටස්...',
+          labelTags: 'Tags (කොමා මගින් වෙන් කරන්න)',
+          placeholderTags: 'උදා: Kc, Kp, Le Chatelier, Short Note',
+          labelPdfFile: 'PDF ගොනුව *',
+          dropzonePrompt: 'PDF ගොනුවක් තෝරන්න හෝ මෙහි ඇද දමන්න',
+          dropzoneHint: 'උපරිම 25 MB PDF ගොනු • Browser storage තුළ ස්ථිරව සුරැකේ',
+          currentPdfLabel: name => `වත්මන් PDF: ${name} (වෙනස් කිරීමට නව PDF එකක් තෝරන්න)`,
+          labelPinNote: 'සටහන ඉහළින් Pin කරන්න',
+          btnCancel: 'අවලංගු කරන්න',
+          btnSavePdfNote: 'PDF සටහන සුරකින්න',
+          btnSaving: 'සුරකිමින්...',
+          footerTagline: 'ශ්‍රී ලංකා අ.පො.ස. උසස් පෙළ රසායන විද්‍යා සටහන් පෝටලය',
+          footerCopyright: '© 2026 Notestation. අ.පො.ස. උසස් පෙළ රසායන විද්‍යා සටහන්.',
+          toastAccountCreated: 'ගිණුම සාර්ථකව සාදන ලදී',
+          toastVerified: 'සාර්ථකව පිවිසුණි',
+          toastCodeCopied: 'Verification code එක copy කරන ලදී',
+          toastCodeResent: 'නව 6-digit verification code එක යවන ලදී',
+          toastSavedBookmark: 'සුරැකි සටහන් වලට එක් කරන ලදී',
+          toastRemovedBookmark: 'සුරැකි ලැයිස්තුවෙන් ඉවත් කරන ලදී',
+          toastPdfMissing: 'PDF ගොනුව හමු නොවීය.',
+          toastDownloading: 'PDF බාගත වෙමින් පවතී...',
+          toastPinned: 'සටහන ඉහළින් Pin කරන ලදී',
+          toastUnpinned: 'Pin ඉවත් කරන ලදී',
+          toastDeleted: 'සටහන මකා දමන ලදී',
+          toastNoteUpdated: 'සටහන යාවත්කාලීන කරන ලදී',
+          toastNoteUploaded: 'PDF සටහන උඩුගත කරන ලදී',
+          toastInvalidPdf: 'වලංගු PDF (.pdf) ගොනුවක් තෝරන්න.',
+          toastPdfTooLarge: 'PDF ගොනුව 25 MB ට වඩා විශාලයි.',
+          toastSettingsSaved: 'සැකසුම් සුරකින ලදී',
+          toastEmailAdded: 'Email ලිපිනය එක් කරන ලදී',
+          toastEmailRemoved: 'Email ලිපිනය ඉවත් කරන ලදී'
+        },
+        en: {
+          pageTitle: 'Notestation — G.C.E. A/L Chemistry Notes',
+          brandSubtitle: 'G.C.E. A/L Chemistry Notes',
+          authPill: 'G.C.E. A/L Chemistry Syllabus',
+          authLoginHeading: 'Sign in to Notestation',
+          authRegisterHeading: 'Create your account',
+          authOtpHeading: 'Email Verification',
+          authLoginSubtitle: 'Enter your registered email and password to sign in.',
+          authRegisterSubtitle: 'Create your account first, then sign in from the Sign In tab.',
+          authOtpSubtitle: 'Enter the 6-digit verification code sent to your email address.',
+          welcomeOpeningSub: name => `Opening your dashboard, ${name}...`,
+          tabSignIn: 'Sign In',
+          tabRegister: 'Register',
+          labelFullName: 'Full Name',
+          labelEmail: 'Email Address',
+          labelPassword: 'Password',
+          labelConfirmPassword: 'Confirm Password',
+          placeholderFullName: 'Enter your full name',
+          placeholderEmail: 'name@example.com',
+          placeholderPassword: 'Enter your password',
+          placeholderNewPassword: 'Create a password (min. 6 characters)',
+          placeholderConfirmPassword: 'Re-enter your password',
+          btnShow: 'Show',
+          btnHide: 'Hide',
+          btnSignIn: 'Sign In',
+          btnChecking: 'Signing in...',
+          btnCreateAccount: 'Create Account',
+          errInvalidCredentials: 'Invalid email or password. If you do not have an account yet, switch to Register.',
+          errFillAllFields: 'Please fill in all required fields.',
+          errInvalidEmail: 'Please enter a valid email address.',
+          errShortPassword: 'Password must be at least 6 characters long.',
+          errPasswordMismatch: 'Passwords do not match.',
+          errEmailUnavailable: 'This email address cannot be used for registration. Please use another email address.',
+          msgRegisteredSwitchLogin: email => `Account created for ${email}. Please sign in with your email and password.`,
+          otpTitle: 'Email Verification Code',
+          otpSentPrefix: 'A 6-digit verification code was sent to ',
+          otpSentViaGateway: 'Verification code dispatched',
+          otpInstantNotice: 'Email Verification Code',
+          otpDetailGateway: (email, code) => `Verification code sent to ${email}. (Code: ${code})`,
+          otpDetailInstant: (email, code) => `6-digit verification code for ${email}: ${code}`,
+          labelOtpCode: '6-Digit Verification Code',
+          btnCopyCode: 'Copy Code',
+          btnVerifyOtp: 'Verify & Continue',
+          btnBack: '← Back',
+          btnResendOtp: 'Resend Code',
+          errOtpExpired: 'Code expired. Click "Resend Code" to request a fresh 6-digit code.',
+          errOtpInvalid: 'Invalid 6-digit code. Please check and try again.',
+          errOtpSessionMissing: 'Please enter your email and password again.',
+          weatherMorning: 'Morning Mist & Dawn Rays',
+          weatherAfternoon: 'Afternoon Sunbeams & Breeze',
+          weatherEvening: 'Evening Sunset & Twilight',
+          weatherNight: 'Night Stars & Moonlight',
+          navHome: 'Home',
+          navUnits: 'Units',
+          navNotes: 'Notes',
+          navAccessSettings: 'Access Controls',
+          btnUploadPdf: '+ Upload PDF',
+          btnSignOut: 'Sign Out',
+          heroTitlePrefix: 'G.C.E. A/L Chemistry Notes — ',
+          heroSubtitle: 'Explore structured short notes, unit summaries, and downloadable PDF study sheets tailored for the Sri Lankan A/L Chemistry syllabus.',
+          searchPlaceholder: 'Search by unit, topic, reaction, or PDF filename...',
+          btnSearch: 'Search',
+          statTotalNotes: 'Total Notes',
+          statTotalUnits: 'Syllabus Units',
+          statSavedNotes: 'Saved Notes',
+          unitsEyebrow: 'Syllabus Units (01 – 14)',
+          unitsHeading: 'Browse Notes by Unit',
+          notesSectionHeading: 'Chemistry PDF Notes',
+          btnAllUnits: 'Show All Units',
+          allUnitsDropdown: 'All Units (01 – 14)',
+          tabAllNotes: 'All Notes',
+          branchPhysical: 'Physical',
+          branchInorganic: 'Inorganic',
+          branchOrganic: 'Organic',
+          tabSavedOnly: 'Saved Only',
+          resultsCount: n => `Showing ${n} note${n === 1 ? '' : 's'}`,
+          sortNewest: 'Sort: Newest',
+          sortTitle: 'Sort: Title A–Z',
+          sortUnit: 'Sort: Unit',
+          emptyNoNotesTitle: 'No PDF notes uploaded yet',
+          emptyNoNotesElevatedDesc: 'Click "+ Upload PDF" to add A/L Chemistry PDF notes to the library.',
+          emptyNoNotesStudentDesc: 'Uploaded PDF study notes will appear here as soon as they are published.',
+          emptyNoMatchTitle: 'No matching notes found',
+          emptyNoMatchDesc: 'Try adjusting your search query, unit filter, or branch tab.',
+          btnResetFilters: 'Reset Filters',
+          btnUploadFirstPdf: '+ Upload First PDF',
+          unitPrefix: code => `Unit ${code}`,
+          badgePinned: 'Pinned',
+          badgeViewed: 'Viewed',
+          defaultNoteSummary: 'G.C.E. A/L Chemistry PDF study note.',
+          btnPreview: 'Preview',
+          btnOpenNewTab: 'Open in New Tab',
+          btnDownload: 'Download',
+          btnPin: 'Pin',
+          btnPinned: 'Pinned',
+          btnEdit: 'Edit',
+          btnDelete: 'Delete',
+          accessEyebrow: 'Access Management',
+          accessHeading: 'Authorized Email List',
+          accessDesc: 'Manage email addresses authorized to upload and organize chemistry PDF notes.',
+          placeholderAuthorizeEmail: 'Enter email address to authorize',
+          btnAddEmail: 'Add Email',
+          badgeProtected: 'Protected',
+          rolePrimaryAccount: 'Primary Account',
+          roleAuthorizedAccount: 'Authorized Account',
+          gatewayEyebrow: 'Email Verification Delivery',
+          gatewayHeading: 'Webhook / EmailJS Gateway (Optional)',
+          gatewayDesc: 'Sends verification codes via a configured webhook/EmailJS endpoint when set, with an instant on-screen email notice fallback.',
+          btnSaveSettings: 'Save Settings',
+          settingsSaved: 'Settings saved.',
+          modalPdfEyebrow: 'PDF Note Manager',
+          modalUploadTitle: 'Upload Chemistry PDF Note',
+          modalEditTitle: 'Edit Chemistry PDF Note',
+          labelNoteTitle: 'Note Title *',
+          placeholderNoteTitle: 'e.g., Chemical Equilibrium — Summary Sheet',
+          labelBranch: 'Chemistry Branch *',
+          labelUnit: 'Syllabus Unit *',
+          labelSummary: 'Summary / Key Points',
+          placeholderSummary: 'Equations, mechanisms, or key syllabus coverage...',
+          labelTags: 'Tags (comma-separated)',
+          placeholderTags: 'e.g., Kc, Kp, Le Chatelier, Short Note',
+          labelPdfFile: 'PDF File *',
+          dropzonePrompt: 'Choose a PDF file or drag and drop here',
+          dropzoneHint: 'Up to 25 MB PDF • Persisted locally in your browser',
+          currentPdfLabel: name => `Current PDF: ${name} (select a new PDF to replace)`,
+          labelPinNote: 'Pin note to top',
+          btnCancel: 'Cancel',
+          btnSavePdfNote: 'Save PDF Note',
+          btnSaving: 'Saving...',
+          footerTagline: 'Sri Lanka G.C.E. A/L Chemistry Notes Portal',
+          footerCopyright: '© 2026 Notestation. G.C.E. A/L Chemistry Notes.',
+          toastAccountCreated: 'Account created successfully',
+          toastVerified: 'Signed in successfully',
+          toastCodeCopied: 'Verification code copied',
+          toastCodeResent: 'New 6-digit verification code sent',
+          toastSavedBookmark: 'Added to Saved notes',
+          toastRemovedBookmark: 'Removed from Saved notes',
+          toastPdfMissing: 'PDF file not found.',
+          toastDownloading: 'Downloading PDF...',
+          toastPinned: 'Note pinned to top',
+          toastUnpinned: 'Note unpinned',
+          toastDeleted: 'Note deleted',
+          toastNoteUpdated: 'Note updated',
+          toastNoteUploaded: 'PDF note uploaded',
+          toastInvalidPdf: 'Please choose a valid PDF (.pdf) file.',
+          toastPdfTooLarge: 'PDF file must be 25 MB or smaller.',
+          toastSettingsSaved: 'Settings saved',
+          toastEmailAdded: 'Email authorized',
+          toastEmailRemoved: 'Email removed'
+        }
+      };
+
+      // ===================================================================
+      // C. Syllabus Units & Locked Monthly Seasonal Profiles (0..11)
+      // ===================================================================
+      const CHEMISTRY_UNITS = [
+        { code: '01', name: 'Atomic Structure', branch: 'Physical' },
+        { code: '02', name: 'Structure & Bonding', branch: 'Physical' },
+        { code: '03', name: 'Chemical Calculations', branch: 'Physical' },
+        { code: '04', name: 'Gaseous State of Matter', branch: 'Physical' },
+        { code: '05', name: 'Energetics', branch: 'Physical' },
+        { code: '06', name: 'Chemistry of s, p & d Block', branch: 'Inorganic' },
+        { code: '07', name: 'Chemical Kinetics', branch: 'Physical' },
+        { code: '08', name: 'Phase Equilibrium', branch: 'Physical' },
+        { code: '09', name: 'Chemical Equilibrium', branch: 'Physical' },
+        { code: '10', name: 'Ionic Equilibrium', branch: 'Physical' },
+        { code: '11', name: 'Electrochemistry', branch: 'Physical' },
+        { code: '12', name: 'Transition Elements', branch: 'Inorganic' },
+        { code: '13', name: 'Hydrocarbons & Halides', branch: 'Organic' },
+        { code: '14', name: 'Oxygen, Nitrogen & Polymers', branch: 'Organic' }
+      ];
+
+      // Locked automatically by calendar month (December = multi-layered snowfall)
+      const MONTHLY_SEASON_PROFILES = {
+        0:  { mode: 'snow',  density: 38 },
+        1:  { mode: 'snow',  density: 32 },
+        2:  { mode: 'petal', density: 28 },
+        3:  { mode: 'petal', density: 28 },
+        4:  { mode: 'rain',  density: 40 },
+        5:  { mode: 'rain',  density: 44 },
+        6:  { mode: 'spark', density: 26 },
+        7:  { mode: 'spark', density: 26 },
+        8:  { mode: 'leaf',  density: 28 },
+        9:  { mode: 'leaf',  density: 28 },
+        10: { mode: 'leaf',  density: 30 },
+        11: { mode: 'snow',  density: 64 }
+      };
+
+      // ===================================================================
+      // D. Application State (Empty initial notes; zero auto-login)
+      // ===================================================================
+      let currentLang = 'si';
+      let authTabMode = 'login';
+
+      let registeredUsers = [];
+      let notes = [];
+      let pdfFallbackStore = {};
+      let authorizedEmails = [PRIMARY_ADMIN_EMAIL];
+      let bookmarks = [];
+      let viewedIds = [];
+      let mailGatewayConfig = {
+        webhookUrl: '',
+        serviceId: '',
+        templateId: ''
+      };
+
+      let activeBranch = 'All';
+      let savedOnlyActive = false;
+      let activeUnit = '';
+      let searchQuery = '';
+      let sortOrder = 'newest'; // 'newest' | 'title' | 'unit'
+
+      let currentUserSession = null;
+      let isElevatedSession = false;
+      let activeSessionEmail = '';
+
+      let pendingOtpChallenge = null;
+      let otpCountdownTimer = null;
+      let liveClockTimer = null;
+      let welcomeTransitionTimer = null;
+      let welcomeTypewriterTimer = null;
+
+      let pendingUploadFile = null;
+      let activePreviewBlobUrl = null;
+      let activePreviewNoteId = null;
+
+      let globalAtmosphere = null;
+      let atmosphereRafId = null;
+      let lastAtmosphereFrameMs = 0;
+      let scrollTypewriterObserver = null;
+      const typedScrollTargets = new Set();
+
+      // ===================================================================
+      // E. Utility & Formatting Helpers
+      // ===================================================================
+      function t(key) {
+        const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.si;
+        return dict[key] !== undefined ? dict[key] : TRANSLATIONS.si[key];
+      }
+
+      function normalizeEmail(email) {
+        return String(email || '').trim().toLowerCase();
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatFileSize(bytes) {
+        const num = Number(bytes) || 0;
+        if (num <= 0) return 'PDF';
+        if (num < 1024) return `${num} B`;
+        if (num < 1024 * 1024) return `${(num / 1024).toFixed(1)} KB`;
+        return `${(num / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function formatNoteDate(ts) {
+        if (!ts) return '';
+        try {
+          const locale = currentLang === 'si' ? 'si-LK' : 'en-GB';
+          return new Date(ts).toLocaleDateString(locale, {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+          });
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function getUnitLabel(unitCode) {
+        const found = CHEMISTRY_UNITS.find(u => u.code === unitCode);
+        const prefix = t('unitPrefix')(unitCode);
+        return found ? `${prefix} • ${found.name}` : prefix;
+      }
+
+      function getBranchCardStyle(branch) {
+        switch (branch) {
+          case 'Physical':
+            return {
+              badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-400/30',
+              accentBar: 'bg-gradient-to-r from-cyan-400 to-sky-400',
+              borderHover: 'hover:border-cyan-400/45'
+            };
+          case 'Inorganic':
+            return {
+              badge: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
+              accentBar: 'bg-gradient-to-r from-amber-400 to-orange-400',
+              borderHover: 'hover:border-amber-400/45'
+            };
+          case 'Organic':
+            return {
+              badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
+              accentBar: 'bg-gradient-to-r from-emerald-400 to-cyan-400',
+              borderHover: 'hover:border-emerald-400/45'
+            };
+          default:
+            return {
+              badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
+              accentBar: 'bg-gradient-to-r from-emerald-400 via-cyan-400 to-amber-400',
+              borderHover: 'hover:border-cyan-400/45'
+            };
+        }
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const toast = document.createElement('div');
+        const palette =
+          type === 'error'
+            ? 'bg-rose-950/95 text-rose-100 border-rose-500/50'
+            : type === 'success'
+            ? 'bg-slate-900/95 text-emerald-200 border-emerald-400/50'
+            : 'bg-slate-900/95 text-slate-100 border-slate-700';
+
+        toast.className = `pointer-events-auto border ${palette} px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2 animate-modal-in max-w-sm`;
+        toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(8px)';
+          toast.style.transition = 'all 0.22s ease';
+          setTimeout(() => toast.remove(), 240);
+        }, 2800);
+      }
+
+      // ===================================================================
+      // E2. Scroll-Triggered Typewriter Headings (With Guaranteed Fallback)
+      // ===================================================================
+      function runTypewriterOnElement(el, fullText, instant = false) {
+        if (!el) return;
+        if (el._typewriterTimer) {
+          clearInterval(el._typewriterTimer);
+          el._typewriterTimer = null;
+        }
+
+        const reducedMotion =
+          window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (instant || reducedMotion || !fullText) {
+          el.textContent = fullText;
+          return;
+        }
+
+        el.textContent = '';
+        let idx = 0;
+        const stepMs = fullText.length > 26 ? 24 : 34;
+        el._typewriterTimer = setInterval(() => {
+          idx += 1;
+          el.textContent = fullText.slice(0, idx);
+          if (idx >= fullText.length) {
+            clearInterval(el._typewriterTimer);
+            el._typewriterTimer = null;
+          }
+        }, stepMs);
+      }
+
+      function revealAllScrollTargetsImmediately() {
+        document.querySelectorAll('[data-typewriter-text]').forEach(el => {
+          if (!typedScrollTargets.has(el)) {
+            typedScrollTargets.add(el);
+            const key = el.getAttribute('data-i18n');
+            const text = key ? String(t(key) || '') : el.textContent || '';
+            runTypewriterOnElement(el, text, false);
+          }
+        });
+      }
+
+      function setupScrollTypewriterTargets() {
+        if (scrollTypewriterObserver) {
+          scrollTypewriterObserver.disconnect();
+          scrollTypewriterObserver = null;
+        }
+
+        const targets = Array.from(document.querySelectorAll('[data-typewriter-text]'));
+        targets.forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          const text = key ? String(t(key) || '') : el.textContent || '';
+          if (typedScrollTargets.has(el)) {
+            runTypewriterOnElement(el, text, true);
+          } else {
+            el.textContent = text;
+          }
+        });
+
+        const reducedMotion =
+          window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (reducedMotion || !('IntersectionObserver' in window)) {
+          targets.forEach(el => {
+            typedScrollTargets.add(el);
+            const key = el.getAttribute('data-i18n');
+            el.textContent = key ? String(t(key) || '') : el.textContent || '';
+          });
+          return;
+        }
+
+        scrollTypewriterObserver = new IntersectionObserver(
+          entries => {
+            entries.forEach(entry => {
+              if (!entry.isIntersecting) return;
+              const el = entry.target;
+              if (typedScrollTargets.has(el)) return;
+              typedScrollTargets.add(el);
+              const key = el.getAttribute('data-i18n');
+              const text = key ? String(t(key) || '') : el.textContent || '';
+              runTypewriterOnElement(el, text, false);
+              scrollTypewriterObserver?.unobserve(el);
+            });
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -16px 0px' }
+        );
+
+        targets.forEach(el => {
+          if (!typedScrollTargets.has(el)) {
+            scrollTypewriterObserver.observe(el);
+          }
+        });
+
+        // Guaranteed fallback so no heading can remain unrevealed if observer misses
+        window.setTimeout(() => {
+          revealAllScrollTargetsImmediately();
+        }, 1400);
+      }
+
+      function syncAuthTexts() {
+        const headingEl = document.getElementById('auth-heading');
+        const subtitleEl = document.getElementById('auth-subtitle');
+        if (pendingOtpChallenge) {
+          if (headingEl) headingEl.textContent = t('authOtpHeading');
+          if (subtitleEl) subtitleEl.textContent = t('authOtpSubtitle');
+          const bannerStatus = document.getElementById('otp-mail-dispatch-status');
+          const bannerDetail = document.getElementById('otp-mail-dispatch-detail');
+          if (bannerStatus && bannerDetail) {
+            bannerStatus.textContent = pendingOtpChallenge.sentViaEndpoint
+              ? t('otpSentViaGateway')
+              : t('otpInstantNotice');
+            bannerDetail.textContent = pendingOtpChallenge.sentViaEndpoint
+              ? t('otpDetailGateway')(pendingOtpChallenge.email, pendingOtpChallenge.code)
+              : t('otpDetailInstant')(pendingOtpChallenge.email, pendingOtpChallenge.code);
+          }
+        } else if (authTabMode === 'register') {
+          if (headingEl) headingEl.textContent = t('authRegisterHeading');
+          if (subtitleEl) subtitleEl.textContent = t('authRegisterSubtitle');
+        } else {
+          if (headingEl) headingEl.textContent = t('authLoginHeading');
+          if (subtitleEl) subtitleEl.textContent = t('authLoginSubtitle');
+        }
+      }
+
+      function applyLanguageToDom() {
+        document.documentElement.lang = currentLang === 'si' ? 'si' : 'en';
+        document.title = t('pageTitle');
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          if (el.hasAttribute('data-typewriter-text')) return;
+          const key = el.getAttribute('data-i18n');
+          const val = t(key);
+          if (typeof val === 'string') {
+            el.textContent = val;
+          }
+        });
+
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+          const key = el.getAttribute('data-i18n-placeholder');
+          const val = t(key);
+          if (typeof val === 'string') {
+            el.setAttribute('placeholder', val);
+          }
+        });
+
+        document.querySelectorAll('[data-password-toggle]').forEach(btn => {
+          const inputId = btn.getAttribute('data-password-toggle');
+          const inp = document.getElementById(inputId);
+          btn.textContent = inp && inp.type === 'text' ? t('btnHide') : t('btnShow');
+        });
+
+        document.querySelectorAll('.lang-toggle-btn').forEach(btn => {
+          const isActive = btn.getAttribute('data-lang-btn') === currentLang;
+          btn.className = isActive
+            ? 'lang-toggle-btn px-2.5 py-1 rounded-lg transition-all bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-extrabold'
+            : 'lang-toggle-btn px-2.5 py-1 rounded-lg transition-all text-slate-300 hover:text-white font-semibold';
+        });
+
+        syncAuthTexts();
+        updateLiveLocalTimeAndWeather();
+        populateUnitSelects();
+        setupScrollTypewriterTargets();
+
+        const noteModal = document.getElementById('note-modal');
+        const modalTitleEl = document.getElementById('note-modal-title');
+        const editIdVal = document.getElementById('edit-note-id')?.value;
+        if (modalTitleEl) {
+          modalTitleEl.textContent = editIdVal ? t('modalEditTitle') : t('modalUploadTitle');
+        }
+        if (noteModal && !noteModal.classList.contains('hidden') && !pendingUploadFile) {
+          const fileLabel = document.getElementById('pdf-file-label');
+          if (editIdVal) {
+            const existing = notes.find(n => n.id === editIdVal);
+            if (fileLabel && existing) {
+              fileLabel.textContent = t('currentPdfLabel')(existing.pdfName || 'document.pdf');
+            }
+          } else if (fileLabel) {
+            fileLabel.textContent = t('dropzonePrompt');
+          }
+        }
+
+        syncHeaderUserPill();
+        renderUnits();
+        renderNotes();
+        if (isElevatedSession) {
+          renderAuthorizedEmailsList();
+        }
+      }
+
+      window.setLanguage = function (lang) {
+        if (lang !== 'si' && lang !== 'en') return;
+        currentLang = lang;
+        try {
+          localStorage.setItem(STORAGE_LANG_KEY, currentLang);
+        } catch (_) {}
+        applyLanguageToDom();
+      };
+
+      // ===================================================================
+      // F. Persistent PDF Storage: NotestationPDF_DB + pdfMemoryStore + localStorage
+      // ===================================================================
+      function openPdfDatabase() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) {
+            reject(new Error('IndexedDB unavailable'));
+            return;
+          }
+          try {
+            const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+            req.onupgradeneeded = event => {
+              const db = event.target.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) {
+                db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+              }
+            };
+            req.onsuccess = event => resolve(event.target.result);
+            req.onerror = () => reject(req.error || new Error('IndexedDB open error'));
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      function savePdfFallbackMap() {
+        try {
+          localStorage.setItem(STORAGE_PDF_FALLBACK_KEY, JSON.stringify(pdfFallbackStore));
+        } catch (_) {}
+      }
+
+      function blobToDataUrl(blob) {
+        return new Promise((resolve, reject) => {
+          try {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || ''));
+            reader.onerror = () => reject(reader.error || new Error('FileReader error'));
+            reader.readAsDataURL(blob);
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      function dataUrlToBlob(dataUrl) {
+        const parts = String(dataUrl || '').split(',');
+        if (parts.length < 2) return null;
+        const mimeMatch = parts[0].match(/data:(.*?);base64/);
+        const mime = mimeMatch ? mimeMatch[1] : 'application/pdf';
+        const binary = atob(parts[1]);
+        const len = binary.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return new Blob([bytes], { type: mime });
+      }
+
+      async function savePdfBlobToStorage(noteId, fileOrBlob, fileName) {
+        let blobData = fileOrBlob;
+        if (fileOrBlob instanceof File) {
+          const buf = await fileOrBlob.arrayBuffer();
+          blobData = new Blob([buf], { type: 'application/pdf' });
+        }
+
+        pdfMemoryStore.set(noteId, {
+          id: noteId,
+          name: fileName || 'chemistry-note.pdf',
+          blob: blobData
+        });
+
+        try {
+          const db = await openPdfDatabase();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            const store = tx.objectStore(IDB_STORE);
+            const putReq = store.put({
+              id: noteId,
+              name: fileName || 'chemistry-note.pdf',
+              blob: blobData,
+              updatedAt: Date.now()
+            });
+            putReq.onsuccess = () => resolve();
+            putReq.onerror = () => reject(putReq.error || new Error('IndexedDB put error'));
+            tx.onabort = () => reject(tx.error || new Error('IndexedDB abort'));
+          });
+        } catch (_) {}
+
+        if (blobData && blobData.size <= 3.5 * 1024 * 1024) {
+          try {
+            const b64 = await blobToDataUrl(blobData);
+            pdfFallbackStore[noteId] = {
+              name: fileName || 'chemistry-note.pdf',
+              dataUrl: b64
+            };
+            savePdfFallbackMap();
+          } catch (_) {}
+        }
+      }
+
+      async function getPdfBlobFromStorage(noteId) {
+        try {
+          const db = await openPdfDatabase();
+          const record = await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const store = tx.objectStore(IDB_STORE);
+            const getReq = store.get(noteId);
+            getReq.onsuccess = () => resolve(getReq.result || null);
+            getReq.onerror = () => reject(getReq.error || new Error('IndexedDB get error'));
+          });
+
+          if (record && record.blob) {
+            const blobObj =
+              record.blob instanceof Blob
+                ? record.blob
+                : new Blob([record.blob], { type: 'application/pdf' });
+            pdfMemoryStore.set(noteId, {
+              id: noteId,
+              name: record.name || 'chemistry-note.pdf',
+              blob: blobObj
+            });
+            return blobObj;
+          }
+        } catch (_) {}
+
+        const mem = pdfMemoryStore.get(noteId);
+        if (mem && mem.blob) return mem.blob;
+
+        const fb = pdfFallbackStore[noteId];
+        if (fb && fb.dataUrl) {
+          const decoded = dataUrlToBlob(fb.dataUrl);
+          if (decoded) {
+            pdfMemoryStore.set(noteId, { id: noteId, name: fb.name, blob: decoded });
+            return decoded;
+          }
+        }
+        return null;
+      }
+
+      async function deletePdfBlobFromStorage(noteId) {
+        pdfMemoryStore.delete(noteId);
+        if (pdfFallbackStore[noteId]) {
+          delete pdfFallbackStore[noteId];
+          savePdfFallbackMap();
+        }
+        try {
+          const db = await openPdfDatabase();
+          await new Promise(resolve => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            const store = tx.objectStore(IDB_STORE);
+            const delReq = store.delete(noteId);
+            delReq.onsuccess = () => resolve();
+            delReq.onerror = () => resolve();
+          });
+        } catch (_) {}
+      }
+
+      // ===================================================================
+      // G. Storage Persistence (Non-auto-login on load)
+      // ===================================================================
+      function loadPersistedState() {
+        try {
+          const savedLang = localStorage.getItem(STORAGE_LANG_KEY);
+          if (savedLang === 'si' || savedLang === 'en') {
+            currentLang = savedLang;
+          }
+        } catch (_) {}
+
+        try {
+          const rawUsers = localStorage.getItem(STORAGE_USERS_KEY);
+          if (rawUsers) {
+            const parsed = JSON.parse(rawUsers);
+            if (Array.isArray(parsed)) {
+              registeredUsers = parsed.filter(u => u && u.email);
+            }
+          }
+        } catch (_) {
+          registeredUsers = [];
+        }
+
+        try {
+          const rawNotes = localStorage.getItem(STORAGE_NOTES_KEY);
+          if (rawNotes) {
+            const parsed = JSON.parse(rawNotes);
+            if (Array.isArray(parsed)) notes = parsed;
+          }
+        } catch (_) {
+          notes = [];
+        }
+
+        try {
+          const rawFallback = localStorage.getItem(STORAGE_PDF_FALLBACK_KEY);
+          if (rawFallback) {
+            const parsed = JSON.parse(rawFallback);
+            if (parsed && typeof parsed === 'object') pdfFallbackStore = parsed;
+          }
+        } catch (_) {
+          pdfFallbackStore = {};
+        }
+
+        try {
+          const rawEmails = localStorage.getItem(STORAGE_ACCESS_EMAILS_KEY);
+          if (rawEmails) {
+            const parsed = JSON.parse(rawEmails);
+            if (Array.isArray(parsed)) {
+              const list = parsed.map(normalizeEmail).filter(Boolean);
+              if (!list.includes(PRIMARY_ADMIN_EMAIL)) {
+                list.unshift(PRIMARY_ADMIN_EMAIL);
+              }
+              authorizedEmails = Array.from(new Set(list));
+            }
+          }
+        } catch (_) {
+          authorizedEmails = [PRIMARY_ADMIN_EMAIL];
+        }
+
+        try {
+          const rawBookmarks = localStorage.getItem(STORAGE_BOOKMARKS_KEY);
+          if (rawBookmarks) {
+            const parsed = JSON.parse(rawBookmarks);
+            if (Array.isArray(parsed)) bookmarks = parsed;
+          }
+        } catch (_) {
+          bookmarks = [];
+        }
+
+        try {
+          const rawViewed = localStorage.getItem(STORAGE_VIEWED_KEY);
+          if (rawViewed) {
+            const parsed = JSON.parse(rawViewed);
+            if (Array.isArray(parsed)) viewedIds = parsed;
+          }
+        } catch (_) {
+          viewedIds = [];
+        }
+
+        try {
+          const rawGateway = localStorage.getItem(STORAGE_MAIL_GATEWAY_KEY);
+          if (rawGateway) {
+            const parsed = JSON.parse(rawGateway);
+            if (parsed && typeof parsed === 'object') {
+              mailGatewayConfig = {
+                webhookUrl: String(parsed.webhookUrl || '').trim(),
+                serviceId: String(parsed.serviceId || '').trim(),
+                templateId: String(parsed.templateId || '').trim()
+              };
+            }
+          }
+        } catch (_) {}
+
+        currentUserSession = null;
+        isElevatedSession = false;
+        activeSessionEmail = '';
+        try {
+          sessionStorage.removeItem(SESSION_ACTIVE_USER_KEY);
+          sessionStorage.removeItem(SESSION_ELEVATED_KEY);
+        } catch (_) {}
+      }
+
+      function saveRegisteredUsers() {
+        try {
+          localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(registeredUsers));
+        } catch (_) {}
+      }
+
+      function saveNotesMetadata() {
+        try {
+          localStorage.setItem(STORAGE_NOTES_KEY, JSON.stringify(notes));
+        } catch (_) {
+          showToast('Error saving note metadata.', 'error');
+        }
+      }
+
+      function saveAuthorizedEmails() {
+        if (!authorizedEmails.includes(PRIMARY_ADMIN_EMAIL)) {
+          authorizedEmails.unshift(PRIMARY_ADMIN_EMAIL);
+        }
+        try {
+          localStorage.setItem(STORAGE_ACCESS_EMAILS_KEY, JSON.stringify(authorizedEmails));
+        } catch (_) {}
+      }
+
+      function saveBookmarks() {
+        try {
+          localStorage.setItem(STORAGE_BOOKMARKS_KEY, JSON.stringify(bookmarks));
+        } catch (_) {}
+      }
+
+      function saveViewed() {
+        try {
+          localStorage.setItem(STORAGE_VIEWED_KEY, JSON.stringify(viewedIds));
+        } catch (_) {}
+      }
+
+      function saveMailGatewayConfig() {
+        try {
+          localStorage.setItem(STORAGE_MAIL_GATEWAY_KEY, JSON.stringify(mailGatewayConfig));
+        } catch (_) {}
+      }
+
+      function persistActiveUserSession(userObj, elevatedEmail = '') {
+        currentUserSession = {
+          name: userObj.name || userObj.email.split('@')[0],
+          email: normalizeEmail(userObj.email),
+          isElevated: Boolean(elevatedEmail)
+        };
+        isElevatedSession = Boolean(elevatedEmail);
+        activeSessionEmail = elevatedEmail ? normalizeEmail(elevatedEmail) : '';
+
+        try {
+          sessionStorage.setItem(SESSION_ACTIVE_USER_KEY, JSON.stringify(currentUserSession));
+          if (elevatedEmail) {
+            sessionStorage.setItem(SESSION_ELEVATED_KEY, activeSessionEmail);
+          } else {
+            sessionStorage.removeItem(SESSION_ELEVATED_KEY);
+          }
+        } catch (_) {}
+      }
+
+      function populateMailGatewayForm() {
+        const urlEl = document.getElementById('gateway-webhook-url');
+        const svcEl = document.getElementById('gateway-service-id');
+        const tplEl = document.getElementById('gateway-template-id');
+        if (urlEl) urlEl.value = mailGatewayConfig.webhookUrl || '';
+        if (svcEl) svcEl.value = mailGatewayConfig.serviceId || '';
+        if (tplEl) tplEl.value = mailGatewayConfig.templateId || '';
+      }
+
+      // ===================================================================
+      // H. Live Local Time, Automatic Time-of-Day Weather & Locked Season
+      // ===================================================================
+      function getTimeOfDayWeatherProfile(hour) {
+        if (hour >= 5 && hour <= 11) {
+          return {
+            period: 'morning',
+            emoji: '🌅',
+            label: t('weatherMorning'),
+            skyTop: 'rgba(56, 189, 248, 0.11)',
+            skyBottom: 'rgba(251, 191, 36, 0.09)',
+            rayColor: 'rgba(253, 224, 71, 0.09)',
+            mistColor: 'rgba(226, 232, 240, 0.06)'
+          };
+        }
+        if (hour >= 12 && hour <= 16) {
+          return {
+            period: 'afternoon',
+            emoji: '☀️',
+            label: t('weatherAfternoon'),
+            skyTop: 'rgba(14, 165, 233, 0.11)',
+            skyBottom: 'rgba(250, 204, 21, 0.09)',
+            rayColor: 'rgba(254, 240, 138, 0.10)',
+            mistColor: 'rgba(241, 245, 249, 0.05)'
+          };
+        }
+        if (hour >= 17 && hour <= 19) {
+          return {
+            period: 'evening',
+            emoji: '🌇',
+            label: t('weatherEvening'),
+            skyTop: 'rgba(249, 115, 22, 0.12)',
+            skyBottom: 'rgba(225, 29, 72, 0.10)',
+            rayColor: 'rgba(251, 146, 60, 0.10)',
+            mistColor: 'rgba(254, 205, 211, 0.05)'
+          };
+        }
+        return {
+          period: 'night',
+          emoji: '🌙',
+          label: t('weatherNight'),
+          skyTop: 'rgba(15, 23, 42, 0.18)',
+          skyBottom: 'rgba(79, 70, 229, 0.10)',
+          rayColor: 'rgba(199, 210, 254, 0.07)',
+          mistColor: 'rgba(148, 163, 184, 0.04)'
+        };
+      }
+
+      function updateLiveLocalTimeAndWeather() {
+        const now = new Date();
+        const locale = currentLang === 'si' ? 'si-LK' : 'en-GB';
+
+        let timeText = '';
+        try {
+          timeText = now.toLocaleTimeString(locale, {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+          });
+        } catch (_) {
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          const ss = String(now.getSeconds()).padStart(2, '0');
+          timeText = `${hh}:${mm}:${ss}`;
+        }
+
+        let dateText = '';
+        try {
+          dateText = now.toLocaleDateString(locale, {
+            weekday: 'short',
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+          });
+        } catch (_) {
+          dateText = now.toISOString().slice(0, 10);
+        }
+
+        const weather = getTimeOfDayWeatherProfile(now.getHours());
+
+        document.querySelectorAll('.live-clock-time').forEach(el => {
+          el.textContent = timeText;
+        });
+        document.querySelectorAll('.live-date-label').forEach(el => {
+          el.textContent = dateText;
+        });
+        document.querySelectorAll('.weather-phase-emoji').forEach(el => {
+          el.textContent = weather.emoji;
+        });
+        document.querySelectorAll('.weather-phase-label').forEach(el => {
+          el.textContent = weather.label;
+        });
+      }
+
+      function createSnowflake(width, height, randomY = true) {
+        const depth = Math.random();
+        return {
+          x: Math.random() * Math.max(1, width),
+          y: randomY ? Math.random() * Math.max(1, height) : -14 - Math.random() * 24,
+          radius: 1.4 + depth * 3.8,
+          vy: 16 + depth * 36,
+          vxDrift: (Math.random() - 0.5) * (14 + depth * 18),
+          swayAmp: 7 + depth * 16,
+          swayFreq: 0.75 + Math.random() * 1.35,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.25 + depth * 0.58
+        };
+      }
+
+      function createSeasonParticle(width, height, mode, randomY = true) {
+        return {
+          x: Math.random() * Math.max(1, width),
+          y: randomY ? Math.random() * Math.max(1, height) : -14 - Math.random() * 20,
+          size: mode === 'rain' ? 10 + Math.random() * 9 : 4 + Math.random() * 4.5,
+          vy: mode === 'rain' ? 280 + Math.random() * 150 : 22 + Math.random() * 26,
+          vxBase: mode === 'rain' ? -22 : (Math.random() - 0.5) * 20,
+          swayAmp: mode === 'rain' ? 0 : 12,
+          swayFreq: 1 + Math.random() * 1.2,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.38 + Math.random() * 0.35
+        };
+      }
+
+      function createNightStars(width, height, count = 42) {
+        return Array.from({ length: count }, () => ({
+          x: Math.random() * Math.max(1, width),
+          y: Math.random() * Math.max(1, height * 0.85),
+          r: 0.7 + Math.random() * 1.4,
+          twinkleSpeed: 1.5 + Math.random() * 2.5,
+          phase: Math.random() * Math.PI * 2,
+          baseAlpha: 0.22 + Math.random() * 0.52
+        }));
+      }
+
+      function resizeGlobalAtmosphereCanvas() {
+        if (!globalAtmosphere) return;
+        const canvas = globalAtmosphere.canvas;
+        const cssW = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1);
+        const cssH = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 1);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+        globalAtmosphere.width = cssW;
+        globalAtmosphere.height = cssH;
+        globalAtmosphere.dpr = dpr;
+
+        const now = new Date();
+        const monthProfile = MONTHLY_SEASON_PROFILES[now.getMonth()] || MONTHLY_SEASON_PROFILES[11];
+
+        const snowCount = monthProfile.mode === 'snow' ? monthProfile.density : 0;
+        if (!globalAtmosphere.snowflakes || globalAtmosphere.snowflakes.length !== snowCount) {
+          globalAtmosphere.snowflakes = Array.from({ length: snowCount }, () =>
+            createSnowflake(cssW, cssH, true)
+          );
+        }
+
+        const accentCount = monthProfile.mode !== 'snow' ? monthProfile.density : 0;
+        if (
+          !globalAtmosphere.accents ||
+          globalAtmosphere.accents.length !== accentCount ||
+          globalAtmosphere.seasonMode !== monthProfile.mode
+        ) {
+          globalAtmosphere.seasonMode = monthProfile.mode;
+          globalAtmosphere.accents = Array.from({ length: accentCount }, () =>
+            createSeasonParticle(cssW, cssH, monthProfile.mode, true)
+          );
+        }
+
+        if (!globalAtmosphere.stars || globalAtmosphere.stars.length === 0) {
+          globalAtmosphere.stars = createNightStars(cssW, cssH, 42);
+        }
+
+        if (!globalAtmosphere.meteor) {
+          globalAtmosphere.meteor = {
+            active: false,
+            x: 0,
+            y: 0,
+            vx: 0,
+            vy: 0,
+            life: 0,
+            maxLife: 0.6,
+            nextSpawnIn: 4.5 + Math.random() * 6
+          };
+        }
+      }
+
+      function renderWeatherLayer(ctx, ctrl, weather, elapsedSec, dtSec, reducedMotion) {
+        const w = ctrl.width;
+        const h = ctrl.height;
+
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, weather.skyTop);
+        grad.addColorStop(1, weather.skyBottom);
+        ctx.save();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        if (weather.period === 'morning') {
+          for (let i = 0; i < 3; i++) {
+            const rayX = w * (0.18 + i * 0.28) + (reducedMotion ? 0 : Math.sin(elapsedSec * 0.35 + i) * 18);
+            const rayGrad = ctx.createLinearGradient(rayX, 0, rayX + 90, h);
+            rayGrad.addColorStop(0, weather.rayColor);
+            rayGrad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+            ctx.fillStyle = rayGrad;
+            ctx.beginPath();
+            ctx.moveTo(rayX - 35, 0);
+            ctx.lineTo(rayX + 45, 0);
+            ctx.lineTo(rayX + 145, h);
+            ctx.lineTo(rayX + 25, h);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.fillStyle = weather.mistColor;
+          ctx.fillRect(0, h * 0.56, w, h * 0.44);
+        } else if (weather.period === 'afternoon') {
+          const sunX = w * 0.84;
+          const sunY = h * 0.18;
+          const sunGlow = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, Math.min(w, h) * 0.45);
+          sunGlow.addColorStop(0, 'rgba(254, 240, 138, 0.18)');
+          sunGlow.addColorStop(1, 'rgba(254, 240, 138, 0)');
+          ctx.fillStyle = sunGlow;
+          ctx.fillRect(0, 0, w, h);
+
+          for (let c = 0; c < 3; c++) {
+            const baseX = ((w * (0.12 + c * 0.32) + (reducedMotion ? 0 : elapsedSec * (8 + c * 2))) % (w + 180)) - 90;
+            const baseY = h * (0.16 + c * 0.13);
+            ctx.fillStyle = weather.mistColor;
+            ctx.beginPath();
+            ctx.ellipse(baseX, baseY, 56, 16, 0, 0, Math.PI * 2);
+            ctx.ellipse(baseX + 24, baseY - 6, 36, 14, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (weather.period === 'evening') {
+          const horizonGlow = ctx.createRadialGradient(w * 0.5, h * 0.92, 12, w * 0.5, h * 0.92, w * 0.65);
+          horizonGlow.addColorStop(0, 'rgba(251, 146, 60, 0.20)');
+          horizonGlow.addColorStop(0.55, 'rgba(225, 29, 72, 0.09)');
+          horizonGlow.addColorStop(1, 'rgba(15, 23, 42, 0)');
+          ctx.fillStyle = horizonGlow;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.fillStyle = weather.mistColor;
+          ctx.fillRect(0, h * 0.62, w, h * 0.38);
+        } else {
+          const moonX = w * 0.85;
+          const moonY = h * 0.18;
+          const moonHalo = ctx.createRadialGradient(moonX, moonY, 6, moonX, moonY, 85);
+          moonHalo.addColorStop(0, 'rgba(226, 232, 240, 0.18)');
+          moonHalo.addColorStop(1, 'rgba(226, 232, 240, 0)');
+          ctx.fillStyle = moonHalo;
+          ctx.beginPath();
+          ctx.arc(moonX, moonY, 85, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = 'rgba(241, 245, 249, 0.65)';
+          ctx.beginPath();
+          ctx.arc(moonX, moonY, 10, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (ctrl.stars) {
+            ctrl.stars.forEach(st => {
+              const twinkle = reducedMotion
+                ? st.baseAlpha
+                : st.baseAlpha * (0.55 + 0.45 * Math.sin(elapsedSec * st.twinkleSpeed + st.phase));
+              ctx.globalAlpha = Math.max(0.08, Math.min(0.9, twinkle));
+              ctx.fillStyle = '#f8fafc';
+              ctx.beginPath();
+              ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+              ctx.fill();
+            });
+          }
+
+          if (!reducedMotion && ctrl.meteor) {
+            const m = ctrl.meteor;
+            if (!m.active) {
+              m.nextSpawnIn -= dtSec;
+              if (m.nextSpawnIn <= 0) {
+                m.active = true;
+                m.x = w * (0.2 + Math.random() * 0.55);
+                m.y = h * (0.08 + Math.random() * 0.25);
+                m.vx = -270 - Math.random() * 110;
+                m.vy = 135 + Math.random() * 70;
+                m.life = 0;
+                m.maxLife = 0.55;
+                m.nextSpawnIn = 6 + Math.random() * 8;
+              }
+            } else {
+              m.life += dtSec;
+              m.x += m.vx * dtSec;
+              m.y += m.vy * dtSec;
+              const p = m.life / m.maxLife;
+              if (p >= 1) {
+                m.active = false;
+              } else {
+                ctx.globalAlpha = (1 - p) * 0.8;
+                ctx.strokeStyle = '#e0f2fe';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(m.x, m.y);
+                ctx.lineTo(m.x - m.vx * 0.08, m.y - m.vy * 0.08);
+                ctx.stroke();
+              }
+            }
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function renderMonthlySeasonLayer(ctx, ctrl, weather, elapsedSec, dtSec, reducedMotion) {
+        const w = ctrl.width;
+        const h = ctrl.height;
+        const mode = ctrl.seasonMode || 'snow';
+
+        ctx.save();
+
+        if (mode === 'snow' && Array.isArray(ctrl.snowflakes)) {
+          const flakeColor = weather.period === 'evening' ? '#fff1f2' : '#e0f2fe';
+          ctrl.snowflakes.forEach(flake => {
+            if (!reducedMotion) {
+              flake.y += flake.vy * dtSec;
+              flake.x += (flake.vxDrift + Math.cos(elapsedSec * flake.swayFreq + flake.phase) * flake.swayAmp) * dtSec;
+
+              if (flake.y > h + 14) {
+                flake.y = -10;
+                flake.x = Math.random() * Math.max(1, w);
+              }
+              if (flake.x < -18) flake.x = w + 14;
+              if (flake.x > w + 18) flake.x = -14;
+            }
+
+            ctx.globalAlpha = flake.alpha;
+            ctx.fillStyle = flakeColor;
+            ctx.beginPath();
+            ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        } else if (Array.isArray(ctrl.accents)) {
+          ctrl.accents.forEach(p => {
+            if (!reducedMotion) {
+              p.y += p.vy * dtSec;
+              p.x += (p.vxBase + Math.cos(elapsedSec * p.swayFreq + p.phase) * p.swayAmp) * dtSec;
+
+              if (p.y > h + 16) {
+                p.y = -12;
+                p.x = Math.random() * Math.max(1, w);
+              }
+              if (p.x < -18) p.x = w + 16;
+              if (p.x > w + 18) p.x = -16;
+            }
+
+            ctx.globalAlpha = p.alpha;
+            if (mode === 'rain') {
+              ctx.strokeStyle = '#7dd3fc';
+              ctx.lineWidth = 1.25;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p.x - 2.5, p.y + p.size);
+              ctx.stroke();
+            } else if (mode === 'petal') {
+              ctx.fillStyle = '#fda4af';
+              ctx.beginPath();
+              ctx.ellipse(p.x, p.y, p.size * 0.85, p.size * 0.5, p.phase + elapsedSec * 0.6, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (mode === 'leaf') {
+              ctx.fillStyle = '#fbbf24';
+              ctx.beginPath();
+              ctx.ellipse(p.x, p.y, p.size, p.size * 0.5, p.phase + elapsedSec * 0.8, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.fillStyle = '#fde68a';
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.size * 0.55, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          });
+        }
+
+        ctx.restore();
+      }
+
+      function animateAtmosphereLoop(nowMs) {
+        if (!lastAtmosphereFrameMs) lastAtmosphereFrameMs = nowMs;
+        const dtSec = Math.min(0.05, Math.max(0.001, (nowMs - lastAtmosphereFrameMs) / 1000));
+        lastAtmosphereFrameMs = nowMs;
+        const elapsedSec = nowMs / 1000;
+        const reducedMotion =
+          window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const weather = getTimeOfDayWeatherProfile(new Date().getHours());
+
+        if (globalAtmosphere) {
+          const ctx = globalAtmosphere.canvas.getContext('2d');
+          if (ctx) {
+            ctx.save();
+            ctx.setTransform(globalAtmosphere.dpr, 0, 0, globalAtmosphere.dpr, 0, 0);
+            ctx.clearRect(0, 0, globalAtmosphere.width, globalAtmosphere.height);
+            renderWeatherLayer(ctx, globalAtmosphere, weather, elapsedSec, dtSec, reducedMotion);
+            renderMonthlySeasonLayer(ctx, globalAtmosphere, weather, elapsedSec, dtSec, reducedMotion);
+            ctx.restore();
+          }
+        }
+
+        atmosphereRafId = window.requestAnimationFrame(animateAtmosphereLoop);
+      }
+
+      function initClockWeatherAndSeason() {
+        updateLiveLocalTimeAndWeather();
+        if (liveClockTimer) {
+          clearInterval(liveClockTimer);
+          liveClockTimer = null;
+        }
+        liveClockTimer = setInterval(updateLiveLocalTimeAndWeather, 1000);
+
+        const canvas = document.getElementById('global-atmosphere-canvas');
+        if (canvas) {
+          globalAtmosphere = {
+            canvas,
+            width: 0,
+            height: 0,
+            dpr: 1,
+            seasonMode: 'snow',
+            snowflakes: [],
+            accents: [],
+            stars: [],
+            meteor: null
+          };
+        }
+
+        resizeGlobalAtmosphereCanvas();
+        if (atmosphereRafId) {
+          window.cancelAnimationFrame(atmosphereRafId);
+          atmosphereRafId = null;
+        }
+        atmosphereRafId = window.requestAnimationFrame(animateAtmosphereLoop);
+      }
+
+      // ===================================================================
+      // I. Sign In, Register, 6-Digit OTP & "Welcome to Notestation" Typewriter
+      // ===================================================================
+      function syncScreenVisibility() {
+        const authView = document.getElementById('auth-view');
+        const appView = document.getElementById('app-view');
+        const welcomeScreen = document.getElementById('welcome-transition-screen');
+        const isWelcomeShowing = welcomeScreen && !welcomeScreen.classList.contains('hidden');
+
+        if (isWelcomeShowing) {
+          authView?.classList.add('hidden');
+          appView?.classList.add('hidden');
+        } else if (currentUserSession && currentUserSession.email) {
+          authView?.classList.add('hidden');
+          appView?.classList.remove('hidden');
+        } else {
+          authView?.classList.remove('hidden');
+          appView?.classList.add('hidden');
+        }
+        resizeGlobalAtmosphereCanvas();
+      }
+
+      function syncHeaderUserPill() {
+        const pill = document.getElementById('header-user-pill');
+        if (!pill) return;
+        if (currentUserSession && currentUserSession.email) {
+          pill.textContent = currentUserSession.name || currentUserSession.email;
+          pill.classList.remove('hidden');
+          pill.classList.add('lg:inline-flex');
+        } else {
+          pill.textContent = '';
+          pill.classList.add('hidden');
+          pill.classList.remove('lg:inline-flex');
+        }
+      }
+
+      window.switchAuthMode = function (mode) {
+        if (mode !== 'login' && mode !== 'register') return;
+        authTabMode = mode;
+
+        const loginTab = document.getElementById('tab-signin');
+        const regTab = document.getElementById('tab-register');
+        const loginForm = document.getElementById('login-form');
+        const regForm = document.getElementById('register-form');
+        const otpForm = document.getElementById('otp-verification-form');
+        const tabsWrap = document.getElementById('auth-mode-tabs');
+
+        stopOtpCountdown();
+        pendingOtpChallenge = null;
+        otpForm?.classList.add('hidden');
+        tabsWrap?.classList.remove('hidden');
+
+        document.getElementById('login-error-box')?.classList.add('hidden');
+        document.getElementById('register-error-box')?.classList.add('hidden');
+
+        if (mode === 'register') {
+          loginForm?.classList.add('hidden');
+          regForm?.classList.remove('hidden');
+          if (regTab) {
+            regTab.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 shadow-sm';
+          }
+          if (loginTab) {
+            loginTab.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
+          }
+        } else {
+          regForm?.classList.add('hidden');
+          loginForm?.classList.remove('hidden');
+          if (loginTab) {
+            loginTab.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 shadow-sm';
+          }
+          if (regTab) {
+            regTab.className = 'py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
+          }
+        }
+        syncAuthTexts();
+      };
+
+      window.togglePasswordField = function (inputId, btnEl) {
+        const input = document.getElementById(inputId);
+        if (!input || !btnEl) return;
+        if (input.type === 'password') {
+          input.type = 'text';
+          btnEl.textContent = t('btnHide');
+        } else {
+          input.type = 'password';
+          btnEl.textContent = t('btnShow');
+        }
+      };
+
+      function generateSixDigitCode() {
+        return String(Math.floor(100000 + Math.random() * 900000));
+      }
+
+      function stopOtpCountdown() {
+        if (otpCountdownTimer) {
+          clearInterval(otpCountdownTimer);
+          otpCountdownTimer = null;
+        }
+      }
+
+      function updateOtpCountdownLabel() {
+        const label = document.getElementById('otp-countdown-label');
+        if (!label) return;
+        if (!pendingOtpChallenge) {
+          label.textContent = '00:00';
+          return;
+        }
+        const remMs = Math.max(0, pendingOtpChallenge.expiresAt - Date.now());
+        const totalSec = Math.ceil(remMs / 1000);
+        const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+        const secs = String(totalSec % 60).padStart(2, '0');
+        label.textContent = `${mins}:${secs}`;
+        if (remMs <= 0) {
+          stopOtpCountdown();
+        }
+      }
+
+      function startOtpCountdown() {
+        stopOtpCountdown();
+        updateOtpCountdownLabel();
+        otpCountdownTimer = setInterval(updateOtpCountdownLabel, 500);
+      }
+
+      async function dispatchEmailVerificationCode(targetEmail, code) {
+        if (mailGatewayConfig.webhookUrl) {
+          try {
+            const resp = await fetch(mailGatewayConfig.webhookUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                to_email: targetEmail,
+                email: targetEmail,
+                verification_code: code,
+                otp_code: code,
+                app: 'Notestation',
+                service_id: mailGatewayConfig.serviceId || undefined,
+                template_id: mailGatewayConfig.templateId || undefined
+              })
+            });
+            if (resp.ok) {
+              return { sentViaEndpoint: true };
+            }
+          } catch (_) {}
+        }
+        return { sentViaEndpoint: false };
+      }
+
+      async function beginAuthorizedOtpStep(email, accountName, grantElevated = false) {
+        const code = generateSixDigitCode();
+        const delivery = await dispatchEmailVerificationCode(email, code);
+
+        pendingOtpChallenge = {
+          email,
+          name: accountName || email.split('@')[0],
+          code,
+          grantElevated: Boolean(grantElevated),
+          sentViaEndpoint: delivery.sentViaEndpoint,
+          expiresAt: Date.now() + OTP_DURATION_MS
+        };
+
+        document.getElementById('auth-mode-tabs')?.classList.add('hidden');
+        document.getElementById('login-form')?.classList.add('hidden');
+        document.getElementById('register-form')?.classList.add('hidden');
+
+        const otpForm = document.getElementById('otp-verification-form');
+        const targetEl = document.getElementById('otp-target-email');
+        const codeInput = document.getElementById('otp-code-input');
+        const errBox = document.getElementById('otp-error-box');
+        const banner = document.getElementById('otp-mail-dispatch-banner');
+        const bannerStatus = document.getElementById('otp-mail-dispatch-status');
+        const bannerDetail = document.getElementById('otp-mail-dispatch-detail');
+
+        syncAuthTexts();
+        if (targetEl) targetEl.textContent = email;
+        if (codeInput) codeInput.value = '';
+        if (errBox) errBox.classList.add('hidden');
+
+        otpForm?.classList.remove('hidden');
+        startOtpCountdown();
+
+        if (banner && bannerStatus && bannerDetail) {
+          banner.classList.remove('hidden');
+          bannerStatus.textContent = delivery.sentViaEndpoint
+            ? t('otpSentViaGateway')
+            : t('otpInstantNotice');
+          bannerDetail.textContent = delivery.sentViaEndpoint
+            ? t('otpDetailGateway')(email, code)
+            : t('otpDetailInstant')(email, code);
+        }
+
+        codeInput?.focus();
+      }
+
+      window.copyPendingOtpCode = function () {
+        if (!pendingOtpChallenge || !pendingOtpChallenge.code) return;
+        const code = pendingOtpChallenge.code;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).catch(() => {});
+          }
+        } catch (_) {}
+
+        const tmp = document.createElement('input');
+        tmp.value = code;
+        document.body.appendChild(tmp);
+        tmp.select();
+        try {
+          document.execCommand('copy');
+        } catch (_) {}
+        tmp.remove();
+        showToast(t('toastCodeCopied'), 'success');
+      };
+
+      window.resendEmailVerificationCode = async function () {
+        if (!pendingOtpChallenge || !pendingOtpChallenge.email) return;
+        await beginAuthorizedOtpStep(
+          pendingOtpChallenge.email,
+          pendingOtpChallenge.name,
+          pendingOtpChallenge.grantElevated
+        );
+        showToast(t('toastCodeResent'), 'success');
+      };
+
+      window.backToEmailLoginStep = function () {
+        switchAuthMode('login');
+      };
+
+      function clearWelcomeTimers() {
+        if (welcomeTransitionTimer) {
+          clearTimeout(welcomeTransitionTimer);
+          welcomeTransitionTimer = null;
+        }
+        if (welcomeTypewriterTimer) {
+          clearInterval(welcomeTypewriterTimer);
+          welcomeTypewriterTimer = null;
+        }
+      }
+
+      function enterDashboardSession(userObj, elevatedEmail = '', afterToastMsg = '') {
+        stopOtpCountdown();
+        clearWelcomeTimers();
+        pendingOtpChallenge = null;
+
+        persistActiveUserSession(userObj, elevatedEmail);
+        syncHeaderUserPill();
+        syncElevatedSurface();
+        updateLiveLocalTimeAndWeather();
+        typedScrollTargets.clear();
+        renderUnits();
+        renderNotes();
+
+        const welcomeScreen = document.getElementById('welcome-transition-screen');
+        const typewriterEl = document.getElementById('welcome-typewriter-text');
+        const subEl = document.getElementById('welcome-typewriter-sub');
+        const displayName = userObj.name || userObj.email.split('@')[0];
+
+        const reducedMotion =
+          window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (!welcomeScreen || !typewriterEl || reducedMotion) {
+          welcomeScreen?.classList.add('hidden');
+          syncScreenVisibility();
+          setupScrollTypewriterTargets();
+          revealAllScrollTargetsImmediately();
+          if (afterToastMsg) showToast(afterToastMsg, 'success');
+          return;
+        }
+
+        document.getElementById('auth-view')?.classList.add('hidden');
+        document.getElementById('app-view')?.classList.add('hidden');
+        welcomeScreen.classList.remove('hidden');
+        typewriterEl.textContent = '';
+        if (subEl) subEl.textContent = t('welcomeOpeningSub')(displayName);
+
+        const phrase = WELCOME_TYPEWRITER_PHRASE;
+        let charIdx = 0;
+
+        const finishTransition = () => {
+          clearWelcomeTimers();
+          welcomeScreen.classList.add('hidden');
+          syncScreenVisibility();
+          setupScrollTypewriterTargets();
+          revealAllScrollTargetsImmediately();
+          if (afterToastMsg) showToast(afterToastMsg, 'success');
+        };
+
+        welcomeTypewriterTimer = setInterval(() => {
+          charIdx += 1;
+          typewriterEl.textContent = phrase.slice(0, charIdx);
+          if (charIdx >= phrase.length) {
+            clearInterval(welcomeTypewriterTimer);
+            welcomeTypewriterTimer = null;
+            welcomeTransitionTimer = setTimeout(finishTransition, 550);
+          }
+        }, 55);
+
+        welcomeTransitionTimer = setTimeout(finishTransition, 3600);
+      }
+
+      window.signOutSession = function () {
+        stopOtpCountdown();
+        clearWelcomeTimers();
+        pendingOtpChallenge = null;
+        currentUserSession = null;
+        isElevatedSession = false;
+        activeSessionEmail = '';
+        typedScrollTargets.clear();
+
+        document.getElementById('welcome-transition-screen')?.classList.add('hidden');
+
+        try {
+          sessionStorage.removeItem(SESSION_ACTIVE_USER_KEY);
+          sessionStorage.removeItem(SESSION_ELEVATED_KEY);
+        } catch (_) {}
+
+        const loginEmail = document.getElementById('login-email-input');
+        const loginPass = document.getElementById('login-password-input');
+        const regName = document.getElementById('register-name-input');
+        const regEmail = document.getElementById('register-email-input');
+        const regPass = document.getElementById('register-password-input');
+        const regConfirm = document.getElementById('register-confirm-input');
+
+        if (loginEmail) loginEmail.value = '';
+        if (loginPass) {
+          loginPass.value = '';
+          loginPass.type = 'password';
+        }
+        if (regName) regName.value = '';
+        if (regEmail) regEmail.value = '';
+        if (regPass) {
+          regPass.value = '';
+          regPass.type = 'password';
+        }
+        if (regConfirm) regConfirm.value = '';
+
+        switchAuthMode('login');
+        syncScreenVisibility();
+        syncHeaderUserPill();
+        syncElevatedSurface();
+        renderNotes();
+      };
+
+      function syncElevatedSurface() {
+        const topBar = document.getElementById('elevated-top-bar');
+        const accountLabel = document.getElementById('elevated-account-label');
+        const headerActions = document.getElementById('header-elevated-actions');
+        const navLink = document.getElementById('nav-elevated-link');
+        const mobileNavLink = document.getElementById('mobile-nav-elevated-link');
+        const emptyUploadBtn = document.getElementById('empty-upload-btn');
+        const accessSection = document.getElementById('access-panel-section');
+
+        if (isElevatedSession) {
+          topBar?.classList.remove('hidden');
+          if (accountLabel) accountLabel.textContent = activeSessionEmail;
+          headerActions?.classList.remove('hidden');
+          headerActions?.classList.add('flex');
+          navLink?.classList.remove('hidden');
+          mobileNavLink?.classList.remove('hidden');
+          emptyUploadBtn?.classList.remove('hidden');
+          accessSection?.classList.remove('hidden');
+          populateMailGatewayForm();
+          renderAuthorizedEmailsList();
+        } else {
+          topBar?.classList.add('hidden');
+          headerActions?.classList.add('hidden');
+          headerActions?.classList.remove('flex');
+          navLink?.classList.add('hidden');
+          mobileNavLink?.classList.add('hidden');
+          emptyUploadBtn?.classList.add('hidden');
+          accessSection?.classList.add('hidden');
+        }
+        setupScrollTypewriterTargets();
+      }
+
+      // ===================================================================
+      // J. Authorized Email List (Elevated Session Only)
+      // ===================================================================
+      function renderAuthorizedEmailsList() {
+        const listEl = document.getElementById('access-email-list');
+        if (!listEl || !isElevatedSession) return;
+
+        listEl.innerHTML = authorizedEmails
+          .map(email => {
+            const norm = normalizeEmail(email);
+            const isPrimary = norm === PRIMARY_ADMIN_EMAIL;
+            return `
+              <div class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#0f172a] border border-slate-700/80">
+                <div class="min-w-0">
+                  <p class="text-sm font-semibold text-white truncate">${escapeHtml(norm)}</p>
+                  <p class="text-[11px] text-slate-400">${isPrimary ? escapeHtml(t('rolePrimaryAccount')) : escapeHtml(t('roleAuthorizedAccount'))}</p>
+                </div>
+                ${
+                  isPrimary
+                    ? `<span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-400/25 shrink-0">${escapeHtml(t('badgeProtected'))}</span>`
+                    : `<button
+                        type="button"
+                        onclick="removeAuthorizedEmail('${escapeHtml(norm)}')"
+                        class="text-xs font-semibold px-3 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition-colors shrink-0"
+                      >${escapeHtml(t('btnDelete'))}</button>`
+                }
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      window.removeAuthorizedEmail = function (emailToRemove) {
+        if (!isElevatedSession) return;
+        const norm = normalizeEmail(emailToRemove);
+        if (norm === PRIMARY_ADMIN_EMAIL) return;
+        authorizedEmails = authorizedEmails.filter(e => normalizeEmail(e) !== norm);
+        saveAuthorizedEmails();
+        renderAuthorizedEmailsList();
+        showToast(t('toastEmailRemoved'));
+      };
+
+      // ===================================================================
+      // K. Units, Branch Tabs, Unit Dropdown, Saved Only, Search & Sort
+      // ===================================================================
+      function populateUnitSelects() {
+        const modalSelect = document.getElementById('note-unit');
+        if (modalSelect) {
+          const prevVal = modalSelect.value || '01';
+          modalSelect.innerHTML = CHEMISTRY_UNITS.map(
+            u => `<option value="${u.code}">${escapeHtml(t('unitPrefix')(u.code))} — ${escapeHtml(u.name)}</option>`
+          ).join('');
+          modalSelect.value = prevVal;
+        }
+
+        const filterSelect = document.getElementById('unit-filter-select');
+        if (filterSelect) {
+          filterSelect.innerHTML =
+            `<option value="">${escapeHtml(t('allUnitsDropdown'))}</option>` +
+            CHEMISTRY_UNITS.map(
+              u => `<option value="${u.code}">${escapeHtml(t('unitPrefix')(u.code))}: ${escapeHtml(u.name)}</option>`
+            ).join('');
+          filterSelect.value = activeUnit || '';
+        }
+      }
+
+      function renderUnits() {
+        const container = document.getElementById('unit-pills-container');
+        const resetBtn = document.getElementById('reset-unit-btn');
+        const filterSelect = document.getElementById('unit-filter-select');
+        if (!container) return;
+
+        if (resetBtn) {
+          resetBtn.classList.toggle('hidden', !activeUnit);
+        }
+        if (filterSelect && filterSelect.value !== (activeUnit || '')) {
+          filterSelect.value = activeUnit || '';
+        }
+
+        container.innerHTML = CHEMISTRY_UNITS.map(unit => {
+          const isSelected = activeUnit === unit.code;
+          const count = notes.filter(n => n.unit === unit.code).length;
+          const baseClasses = isSelected
+            ? 'bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 border-cyan-300 shadow-sm'
+            : 'bg-[#1e293b]/95 text-slate-200 border-slate-700/80 hover:border-cyan-400/50 hover:text-white';
+
+          return `
+            <button
+              type="button"
+              onclick="selectUnit('${unit.code}')"
+              class="shrink-0 flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl border text-left transition-all ${baseClasses}"
+            >
+              <span class="text-xs font-extrabold px-2 py-0.5 rounded-lg ${
+                isSelected ? 'bg-slate-950/15 text-slate-950' : 'bg-[#0f172a] text-cyan-300'
+              }">${unit.code}</span>
+              <span class="text-xs sm:text-sm font-bold whitespace-nowrap">${escapeHtml(unit.name)}</span>
+              <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded-full ${
+                isSelected ? 'bg-slate-950/15 text-slate-950' : 'bg-[#0f172a] text-slate-400'
+              }">${count}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      window.selectUnit = function (unitCode) {
+        activeUnit = activeUnit && activeUnit === unitCode ? '' : String(unitCode || '');
+        renderUnits();
+        renderNotes();
+      };
+
+      window.selectBranch = function (branch) {
+        activeBranch = branch;
+        document.querySelectorAll('.branch-tab').forEach(tab => {
+          const isMatch = tab.getAttribute('data-branch') === branch;
+          if (isMatch) {
+            tab.className = 'branch-tab px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition-all bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 shadow-sm';
+          } else {
+            tab.className = 'branch-tab px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all bg-[#1e293b]/95 text-slate-300 hover:text-white border border-slate-700/70';
+          }
+        });
+        renderNotes();
+      };
+
+      function syncSavedToggleButton() {
+        const btn = document.getElementById('saved-filter-toggle');
+        if (!btn) return;
+        if (savedOnlyActive) {
+          btn.className =
+            'inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl border transition-all bg-amber-400 text-slate-950 border-amber-300 shadow-sm';
+        } else {
+          btn.className =
+            'inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl border transition-all bg-[#1e293b]/95 text-slate-300 hover:text-white border-slate-700';
+        }
+      }
+
+      window.toggleSavedFilter = function () {
+        savedOnlyActive = !savedOnlyActive;
+        syncSavedToggleButton();
+        renderNotes();
+      };
+
+      window.clearSearch = function () {
+        const input = document.getElementById('search-input');
+        if (input) input.value = '';
+        searchQuery = '';
+        document.getElementById('clear-search-btn')?.classList.add('hidden');
+        renderNotes();
+        input?.focus();
+      };
+
+      window.handleSortChange = function (val) {
+        if (val === 'newest' || val === 'title' || val === 'unit') {
+          sortOrder = val;
+          renderNotes();
+        }
+      };
+
+      window.resetAllFilters = function () {
+        activeBranch = 'All';
+        savedOnlyActive = false;
+        activeUnit = '';
+        searchQuery = '';
+        sortOrder = 'newest';
+
+        const input = document.getElementById('search-input');
+        const sortSelect = document.getElementById('sort-select');
+        if (input) input.value = '';
+        if (sortSelect) sortSelect.value = 'newest';
+        document.getElementById('clear-search-btn')?.classList.add('hidden');
+        syncSavedToggleButton();
+        selectBranch('All');
+        renderUnits();
+        renderNotes();
+      };
+
+      function updateStats() {
+        const totalEl = document.getElementById('stat-total-notes');
+        const unitsEl = document.getElementById('stat-total-units');
+        const savedEl = document.getElementById('stat-saved-notes');
+        const savedToggleCount = document.getElementById('saved-toggle-count');
+
+        const validSaved = bookmarks.filter(id => notes.some(n => n.id === id)).length;
+
+        if (totalEl) totalEl.textContent = String(notes.length);
+        if (unitsEl) unitsEl.textContent = String(CHEMISTRY_UNITS.length);
+        if (savedEl) savedEl.textContent = String(validSaved);
+        if (savedToggleCount) savedToggleCount.textContent = String(validSaved);
+      }
+
+      function getFilteredNotes() {
+        const q = searchQuery.trim().toLowerCase();
+
+        const list = notes.filter(note => {
+          if (savedOnlyActive && !bookmarks.includes(note.id)) {
+            return false;
+          }
+          if (activeBranch !== 'All' && note.branch !== activeBranch) {
+            return false;
+          }
+          if (activeUnit && note.unit !== activeUnit) {
+            return false;
+          }
+          if (q) {
+            const unitMeta = CHEMISTRY_UNITS.find(u => u.code === note.unit);
+            const hay = [
+              note.title,
+              note.summary,
+              note.branch,
+              note.unit,
+              unitMeta ? unitMeta.name : '',
+              Array.isArray(note.tags) ? note.tags.join(' ') : '',
+              note.pdfName || ''
+            ]
+              .join(' ')
+              .toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        list.sort((a, b) => {
+          if (a.featured && !b.featured) return -1;
+          if (!a.featured && b.featured) return 1;
+          if (sortOrder === 'title') {
+            return String(a.title || '').localeCompare(String(b.title || ''));
+          }
+          if (sortOrder === 'unit') {
+            const unitCmp = String(a.unit || '').localeCompare(String(b.unit || ''));
+            if (unitCmp !== 0) return unitCmp;
+            return (b.createdAt || 0) - (a.createdAt || 0);
+          }
+          return (b.createdAt || 0) - (a.createdAt || 0);
+        });
+
+        return list;
+      }
+
+      function renderNotes() {
+        updateStats();
+        syncSavedToggleButton();
+
+        const grid = document.getElementById('notes-grid');
+        const emptyState = document.getElementById('empty-state');
+        const emptyTitle = document.getElementById('empty-state-title');
+        const emptyDesc = document.getElementById('empty-state-desc');
+        const countLabel = document.getElementById('results-count-label');
+
+        if (!grid || !emptyState) return;
+
+        const items = getFilteredNotes();
+        if (countLabel) {
+          countLabel.textContent = t('resultsCount')(items.length);
+        }
+
+        if (items.length === 0) {
+          grid.innerHTML = '';
+          emptyState.classList.remove('hidden');
+
+          if (notes.length === 0) {
+            if (emptyTitle) emptyTitle.textContent = t('emptyNoNotesTitle');
+            if (emptyDesc) {
+              emptyDesc.textContent = isElevatedSession
+                ? t('emptyNoNotesElevatedDesc')
+                : t('emptyNoNotesStudentDesc');
+            }
+          } else {
+            if (emptyTitle) emptyTitle.textContent = t('emptyNoMatchTitle');
+            if (emptyDesc) emptyDesc.textContent = t('emptyNoMatchDesc');
+          }
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+
+        grid.innerHTML = items
+          .map((note, idx) => {
+            const style = getBranchCardStyle(note.branch);
+            const isSaved = bookmarks.includes(note.id);
+            const isViewed = viewedIds.includes(note.id);
+            const dateStr = formatNoteDate(note.createdAt || note.updatedAt);
+
+            const tagsHtml =
+              Array.isArray(note.tags) && note.tags.length > 0
+                ? `<div class="mt-3.5 flex flex-wrap gap-1.5">${note.tags
+                    .slice(0, 4)
+                    .map(
+                      tag =>
+                        `<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-lg bg-[#0f172a] text-slate-300 border border-slate-700/70">#${escapeHtml(tag)}</span>`
+                    )
+                    .join('')}</div>`
+                : '';
+
+            const elevatedControls = isElevatedSession
+              ? `
+                <div class="mt-3 pt-3 border-t border-slate-700/70 flex items-center justify-between gap-2 text-xs">
+                  <button
+                    type="button"
+                    onclick="toggleNotePin('${escapeHtml(note.id)}')"
+                    class="px-2.5 py-1 rounded-lg font-semibold ${
+                      note.featured
+                        ? 'bg-amber-500/20 text-amber-300 border border-amber-400/30'
+                        : 'bg-[#0f172a] text-slate-300 border border-slate-700 hover:text-white'
+                    } transition-colors"
+                  >${escapeHtml(note.featured ? t('btnPinned') : t('btnPin'))}</button>
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onclick="openNoteModal('${escapeHtml(note.id)}')"
+                      class="px-2.5 py-1 rounded-lg font-semibold bg-[#0f172a] hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors"
+                    >${escapeHtml(t('btnEdit'))}</button>
+                    <button
+                      type="button"
+                      onclick="deleteNoteItem('${escapeHtml(note.id)}')"
+                      class="px-2.5 py-1 rounded-lg font-semibold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition-colors"
+                    >${escapeHtml(t('btnDelete'))}</button>
+                  </div>
+                </div>
+              `
+              : '';
+
+            return `
+              <article
+                style="animation-delay: ${Math.min(idx * 40, 240)}ms"
+                class="note-card-enter note-card-hover frosted-card border border-slate-700/80 ${style.borderHover} rounded-2xl overflow-hidden flex flex-col justify-between shadow-sm"
+              >
+                <div>
+                  <div class="h-1.5 w-full ${style.accentBar}"></div>
+                  <div class="p-5">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg border ${style.badge}">${escapeHtml(note.branch)}</span>
+                        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-[#0f172a] text-slate-300 border border-slate-700/70">${escapeHtml(getUnitLabel(note.unit))}</span>
+                        ${
+                          note.featured
+                            ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-400/30">${escapeHtml(t('badgePinned'))}</span>`
+                            : ''
+                        }
+                        ${
+                          isViewed
+                            ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">${escapeHtml(t('badgeViewed'))}</span>`
+                            : ''
+                        }
+                      </div>
+
+                      <button
+                        type="button"
+                        onclick="toggleBookmark('${escapeHtml(note.id)}')"
+                        aria-label="Bookmark"
+                        class="p-2 rounded-xl border ${
+                          isSaved
+                            ? 'bg-amber-500/20 text-amber-300 border-amber-400/40'
+                            : 'bg-[#0f172a] text-slate-400 hover:text-amber-300 border-slate-700'
+                        } transition-colors shrink-0"
+                      >
+                        <svg class="w-4 h-4" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                        </svg>
+                      </button>
+                    </div>
+
+                    <h3 class="text-lg font-extrabold text-white mt-3 leading-snug">${escapeHtml(note.title)}</h3>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">${escapeHtml(note.summary || t('defaultNoteSummary'))}</p>
+
+                    ${tagsHtml}
+                  </div>
+                </div>
+
+                <div class="px-5 pb-5 pt-3 border-t border-slate-700/60 bg-[#0f172a]/55">
+                  <div class="flex items-center justify-between text-[11px] text-slate-400 mb-3">
+                    <span class="truncate font-medium text-slate-300">PDF • ${escapeHtml(note.pdfName || 'document.pdf')}</span>
+                    <span class="shrink-0 ml-2">${escapeHtml(formatFileSize(note.pdfSize))}${dateStr ? ` • ${escapeHtml(dateStr)}` : ''}</span>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onclick="previewNotePdf('${escapeHtml(note.id)}')"
+                      class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 text-xs font-extrabold transition-colors"
+                    >${escapeHtml(t('btnPreview'))}</button>
+                    <button
+                      type="button"
+                      onclick="downloadNotePdf('${escapeHtml(note.id)}')"
+                      class="w-full py-2.5 px-3 rounded-xl bg-[#1e293b] hover:bg-slate-700 text-white border border-slate-600 text-xs font-bold transition-colors"
+                    >${escapeHtml(t('btnDownload'))}</button>
+                  </div>
+
+                  ${elevatedControls}
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+      }
+
+      window.toggleBookmark = function (noteId) {
+        if (bookmarks.includes(noteId)) {
+          bookmarks = bookmarks.filter(id => id !== noteId);
+          showToast(t('toastRemovedBookmark'));
+        } else {
+          bookmarks.push(noteId);
+          showToast(t('toastSavedBookmark'), 'success');
+        }
+        saveBookmarks();
+        renderNotes();
+      };
+
+      function markNoteAsViewed(noteId) {
+        if (!viewedIds.includes(noteId)) {
+          viewedIds.push(noteId);
+          saveViewed();
+          renderNotes();
+        }
+      }
+
+      // ===================================================================
+      // L. PDF Preview & Download
+      // ===================================================================
+      function cleanupPreviewUrl() {
+        if (activePreviewBlobUrl) {
+          URL.revokeObjectURL(activePreviewBlobUrl);
+          activePreviewBlobUrl = null;
+        }
+      }
+
+      window.previewNotePdf = async function (noteId) {
+        const note = notes.find(n => n.id === noteId);
+        if (!note) return;
+
+        const blob = await getPdfBlobFromStorage(noteId);
+        if (!blob) {
+          showToast(t('toastPdfMissing'), 'error');
+          return;
+        }
+
+        markNoteAsViewed(noteId);
+        cleanupPreviewUrl();
+
+        const pdfBlob = blob.type === 'application/pdf' ? blob : new Blob([blob], { type: 'application/pdf' });
+        activePreviewBlobUrl = URL.createObjectURL(pdfBlob);
+        activePreviewNoteId = noteId;
+
+        const modal = document.getElementById('pdf-preview-modal');
+        const titleEl = document.getElementById('preview-modal-title');
+        const subEl = document.getElementById('preview-modal-subtitle');
+        const iframe = document.getElementById('pdf-preview-iframe');
+        const embed = document.getElementById('pdf-preview-embed');
+        const openTabLink = document.getElementById('preview-open-tab-link');
+
+        if (titleEl) titleEl.textContent = note.title;
+        if (subEl) subEl.textContent = `${getUnitLabel(note.unit)} • ${note.pdfName || 'note.pdf'}`;
+        if (openTabLink) openTabLink.href = activePreviewBlobUrl;
+        if (iframe) {
+          iframe.classList.remove('hidden');
+          iframe.src = activePreviewBlobUrl;
+        }
+        if (embed) {
+          embed.classList.add('hidden');
+          embed.src = activePreviewBlobUrl;
+        }
+
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
+      };
+
+      window.closePreviewModal = function () {
+        const modal = document.getElementById('pdf-preview-modal');
+        const iframe = document.getElementById('pdf-preview-iframe');
+        const embed = document.getElementById('pdf-preview-embed');
+        if (iframe) iframe.src = '';
+        if (embed) embed.src = '';
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+        cleanupPreviewUrl();
+        activePreviewNoteId = null;
+      };
+
+      window.downloadNotePdf = async function (noteId) {
+        const note = notes.find(n => n.id === noteId);
+        if (!note) return;
+
+        const blob = await getPdfBlobFromStorage(noteId);
+        if (!blob) {
+          showToast(t('toastPdfMissing'), 'error');
+          return;
+        }
+
+        markNoteAsViewed(noteId);
+        const pdfBlob = blob.type === 'application/pdf' ? blob : new Blob([blob], { type: 'application/pdf' });
+        const url = URL.createObjectURL(pdfBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = note.pdfName || `${note.title.replace(/\s+/g, '_')}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1200);
+        showToast(t('toastDownloading'), 'success');
+      };
+
+      // ===================================================================
+      // M. Note Upload / Edit / Pin / Delete (Elevated Session Only)
+      // ===================================================================
+      window.openNoteModal = function (noteIdToEdit = null) {
+        if (!isElevatedSession) return;
+
+        const modal = document.getElementById('note-modal');
+        const modalTitle = document.getElementById('note-modal-title');
+        const editIdEl = document.getElementById('edit-note-id');
+        const titleEl = document.getElementById('note-title');
+        const branchEl = document.getElementById('note-branch');
+        const unitEl = document.getElementById('note-unit');
+        const summaryEl = document.getElementById('note-summary');
+        const tagsEl = document.getElementById('note-tags');
+        const featuredEl = document.getElementById('note-featured');
+        const fileLabel = document.getElementById('pdf-file-label');
+        const fileInput = document.getElementById('note-pdf-file');
+        const errBox = document.getElementById('note-form-error');
+
+        pendingUploadFile = null;
+        if (fileInput) fileInput.value = '';
+        if (errBox) {
+          errBox.classList.add('hidden');
+          errBox.textContent = '';
+        }
+
+        if (noteIdToEdit) {
+          const existing = notes.find(n => n.id === noteIdToEdit);
+          if (!existing) return;
+          if (modalTitle) modalTitle.textContent = t('modalEditTitle');
+          if (editIdEl) editIdEl.value = existing.id;
+          if (titleEl) titleEl.value = existing.title || '';
+          if (branchEl) branchEl.value = existing.branch || 'Physical';
+          if (unitEl) unitEl.value = existing.unit || '01';
+          if (summaryEl) summaryEl.value = existing.summary || '';
+          if (tagsEl) tagsEl.value = Array.isArray(existing.tags) ? existing.tags.join(', ') : '';
+          if (featuredEl) featuredEl.checked = Boolean(existing.featured);
+          if (fileLabel) {
+            fileLabel.textContent = t('currentPdfLabel')(existing.pdfName || 'document.pdf');
+          }
+        } else {
+          if (modalTitle) modalTitle.textContent = t('modalUploadTitle');
+          if (editIdEl) editIdEl.value = '';
+          if (titleEl) titleEl.value = '';
+          if (branchEl) branchEl.value = activeBranch !== 'All' ? activeBranch : 'Physical';
+          if (unitEl) unitEl.value = activeUnit || '01';
+          if (summaryEl) summaryEl.value = '';
+          if (tagsEl) tagsEl.value = '';
+          if (featuredEl) featuredEl.checked = false;
+          if (fileLabel) fileLabel.textContent = t('dropzonePrompt');
+        }
+
+        if (modal) {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
+      };
+
+      window.closeNoteModal = function () {
+        const modal = document.getElementById('note-modal');
+        pendingUploadFile = null;
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      };
+
+      window.toggleNotePin = function (noteId) {
+        if (!isElevatedSession) return;
+        const target = notes.find(n => n.id === noteId);
+        if (!target) return;
+        target.featured = !target.featured;
+        saveNotesMetadata();
+        renderNotes();
+        showToast(target.featured ? t('toastPinned') : t('toastUnpinned'));
+      };
+
+      window.deleteNoteItem = async function (noteId) {
+        if (!isElevatedSession) return;
+        notes = notes.filter(n => n.id !== noteId);
+        bookmarks = bookmarks.filter(id => id !== noteId);
+        viewedIds = viewedIds.filter(id => id !== noteId);
+        saveNotesMetadata();
+        saveBookmarks();
+        saveViewed();
+        await deletePdfBlobFromStorage(noteId);
+        renderUnits();
+        renderNotes();
+        showToast(t('toastDeleted'), 'success');
+      };
+
+      function handleSelectedPdfFile(file) {
+        const errBox = document.getElementById('note-form-error');
+        const fileLabel = document.getElementById('pdf-file-label');
+        if (!file) return;
+
+        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+        if (!isPdf) {
+          pendingUploadFile = null;
+          if (errBox) {
+            errBox.textContent = t('toastInvalidPdf');
+            errBox.classList.remove('hidden');
+          }
+          showToast(t('toastInvalidPdf'), 'error');
+          return;
+        }
+
+        const maxSize = 25 * 1024 * 1024;
+        if (file.size > maxSize) {
+          pendingUploadFile = null;
+          if (errBox) {
+            errBox.textContent = t('toastPdfTooLarge');
+            errBox.classList.remove('hidden');
+          }
+          showToast(t('toastPdfTooLarge'), 'error');
+          return;
+        }
+
+        if (errBox) {
+          errBox.classList.add('hidden');
+          errBox.textContent = '';
+        }
+        pendingUploadFile = file;
+        if (fileLabel) {
+          fileLabel.textContent = `${file.name} (${formatFileSize(file.size)})`;
+        }
+      }
+
+      // ===================================================================
+      // N. Event Listeners & Initialization
+      // ===================================================================
+      function bindEvents() {
+        window.addEventListener('resize', resizeGlobalAtmosphereCanvas, { passive: true });
+
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape') {
+            closeNoteModal();
+            closePreviewModal();
+          }
+        });
+
+        document.getElementById('pdf-preview-iframe')?.addEventListener('error', () => {
+          const iframe = document.getElementById('pdf-preview-iframe');
+          const embed = document.getElementById('pdf-preview-embed');
+          if (iframe && embed && activePreviewBlobUrl) {
+            iframe.classList.add('hidden');
+            embed.classList.remove('hidden');
+            embed.src = activePreviewBlobUrl;
+          }
+        });
+
+        document.getElementById('preview-download-btn')?.addEventListener('click', () => {
+          if (activePreviewNoteId) {
+            downloadNotePdf(activePreviewNoteId);
+          }
+        });
+
+        window.addEventListener(
+          'scroll',
+          () => {
+            const bar = document.getElementById('scroll-progress-bar');
+            if (!bar) return;
+            const totalH = document.documentElement.scrollHeight - window.innerHeight;
+            const pct = totalH > 0 ? Math.min(100, Math.max(0, (window.scrollY / totalH) * 100)) : 0;
+            bar.style.width = `${pct}%`;
+
+            if (window.scrollY > 40) {
+              revealAllScrollTargetsImmediately();
+            }
+          },
+          { passive: true }
+        );
+
+        document.getElementById('mobile-menu-toggle')?.addEventListener('click', () => {
+          document.getElementById('mobile-menu')?.classList.toggle('hidden');
+        });
+
+        // Public Registration Form (Student/User Emails Only; Blocks Authorized Admin Emails Generically; No Auto-Login)
+        document.getElementById('register-form')?.addEventListener('submit', e => {
+          e.preventDefault();
+          const nameVal = String(document.getElementById('register-name-input')?.value || '').trim();
+          const emailVal = normalizeEmail(document.getElementById('register-email-input')?.value);
+          const passVal = String(document.getElementById('register-password-input')?.value || '');
+          const confirmVal = String(document.getElementById('register-confirm-input')?.value || '');
+          const errBox = document.getElementById('register-error-box');
+
+          const showRegError = msg => {
+            if (errBox) {
+              errBox.textContent = msg;
+              errBox.classList.remove('hidden');
+            }
+          };
+
+          if (!nameVal || !emailVal || !passVal || !confirmVal) {
+            showRegError(t('errFillAllFields'));
+            return;
+          }
+          if (!emailVal.includes('@')) {
+            showRegError(t('errInvalidEmail'));
+            return;
+          }
+          if (passVal.length < 6) {
+            showRegError(t('errShortPassword'));
+            return;
+          }
+          if (passVal !== confirmVal) {
+            showRegError(t('errPasswordMismatch'));
+            return;
+          }
+
+          const isBlockedEmail =
+            authorizedEmails.map(normalizeEmail).includes(emailVal) ||
+            registeredUsers.some(u => normalizeEmail(u.email) === emailVal);
+
+          if (isBlockedEmail) {
+            showRegError(t('errEmailUnavailable'));
+            return;
+          }
+
+          const newUser = {
+            name: nameVal,
+            email: emailVal,
+            password: passVal,
+            createdAt: Date.now()
+          };
+          registeredUsers.push(newUser);
+          saveRegisteredUsers();
+          errBox?.classList.add('hidden');
+
+          document.getElementById('register-form')?.reset();
+          const prefillEmail = document.getElementById('login-email-input');
+          if (prefillEmail) prefillEmail.value = emailVal;
+
+          switchAuthMode('login');
+          showToast(t('msgRegisteredSwitchLogin')(emailVal), 'success');
+        });
+
+        // Sign In Form (Routes Authorized Admin Accounts + Passkey Ashan#2009 Through 6-Digit Email OTP)
+        document.getElementById('login-form')?.addEventListener('submit', async e => {
+          e.preventDefault();
+          const emailVal = normalizeEmail(document.getElementById('login-email-input')?.value);
+          const passVal = String(document.getElementById('login-password-input')?.value || '').trim();
+          const errBox = document.getElementById('login-error-box');
+          const submitBtn = document.getElementById('login-submit-btn');
+
+          const showLoginError = msg => {
+            if (errBox) {
+              errBox.textContent = msg;
+              errBox.classList.remove('hidden');
+            }
+          };
+
+          if (!emailVal || !emailVal.includes('@') || !passVal) {
+            showLoginError(t('errFillAllFields'));
+            return;
+          }
+
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = t('btnChecking');
+          }
+
+          try {
+            const isAuthorized = authorizedEmails.map(normalizeEmail).includes(emailVal);
+            const matchedUser = registeredUsers.find(
+              u => normalizeEmail(u.email) === emailVal && String(u.password) === passVal
+            );
+
+            if (isAuthorized && passVal === ADMIN_PASSKEY) {
+              errBox?.classList.add('hidden');
+              await beginAuthorizedOtpStep(
+                emailVal,
+                matchedUser ? matchedUser.name : emailVal.split('@')[0],
+                true
+              );
+              return;
+            }
+
+            if (!matchedUser) {
+              showLoginError(t('errInvalidCredentials'));
+              return;
+            }
+
+            errBox?.classList.add('hidden');
+            enterDashboardSession(matchedUser, '', t('toastVerified'));
+          } finally {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = t('btnSignIn');
+            }
+          }
+        });
+
+        // 6-Digit Email OTP Verification Form -> Welcome Typewriter -> Dashboard
+        document.getElementById('otp-verification-form')?.addEventListener('submit', e => {
+          e.preventDefault();
+          const otpInput = document.getElementById('otp-code-input');
+          const errBox = document.getElementById('otp-error-box');
+          const codeEntered = String(otpInput?.value || '').trim();
+
+          if (!pendingOtpChallenge) {
+            if (errBox) {
+              errBox.textContent = t('errOtpSessionMissing');
+              errBox.classList.remove('hidden');
+            }
+            return;
+          }
+
+          if (Date.now() > pendingOtpChallenge.expiresAt) {
+            if (errBox) {
+              errBox.textContent = t('errOtpExpired');
+              errBox.classList.remove('hidden');
+            }
+            return;
+          }
+
+          if (!/^\d{6}$/.test(codeEntered) || codeEntered !== pendingOtpChallenge.code) {
+            if (errBox) {
+              errBox.textContent = t('errOtpInvalid');
+              errBox.classList.remove('hidden');
+            }
+            return;
+          }
+
+          errBox?.classList.add('hidden');
+          const verifiedEmail = pendingOtpChallenge.email;
+          const verifiedName = pendingOtpChallenge.name;
+          const grantElevated = Boolean(pendingOtpChallenge.grantElevated);
+          enterDashboardSession(
+            { name: verifiedName, email: verifiedEmail },
+            grantElevated ? verifiedEmail : '',
+            t('toastVerified')
+          );
+        });
+
+        // Add Authorized Email Form
+        document.getElementById('add-access-email-form')?.addEventListener('submit', e => {
+          e.preventDefault();
+          if (!isElevatedSession) return;
+
+          const input = document.getElementById('new-access-email-input');
+          const feedback = document.getElementById('access-email-feedback');
+          const norm = normalizeEmail(input?.value);
+
+          if (!norm || !norm.includes('@')) {
+            if (feedback) {
+              feedback.textContent = t('errInvalidEmail');
+              feedback.className = 'mt-2 text-xs font-semibold text-rose-300';
+              feedback.classList.remove('hidden');
+            }
+            return;
+          }
+
+          if (authorizedEmails.includes(norm)) {
+            if (feedback) {
+              feedback.textContent = t('errEmailUnavailable');
+              feedback.className = 'mt-2 text-xs font-semibold text-amber-300';
+              feedback.classList.remove('hidden');
+            }
+            return;
+          }
+
+          authorizedEmails.push(norm);
+          saveAuthorizedEmails();
+          if (input) input.value = '';
+          if (feedback) {
+            feedback.textContent = `${norm} — ${t('toastEmailAdded')}`;
+            feedback.className = 'mt-2 text-xs font-semibold text-emerald-300';
+            feedback.classList.remove('hidden');
+          }
+          renderAuthorizedEmailsList();
+          showToast(t('toastEmailAdded'), 'success');
+        });
+
+        // Optional Webhook / EmailJS Gateway Settings Form
+        document.getElementById('mail-gateway-form')?.addEventListener('submit', e => {
+          e.preventDefault();
+          if (!isElevatedSession) return;
+
+          mailGatewayConfig = {
+            webhookUrl: String(document.getElementById('gateway-webhook-url')?.value || '').trim(),
+            serviceId: String(document.getElementById('gateway-service-id')?.value || '').trim(),
+            templateId: String(document.getElementById('gateway-template-id')?.value || '').trim()
+          };
+          saveMailGatewayConfig();
+
+          const feedback = document.getElementById('gateway-save-feedback');
+          if (feedback) {
+            feedback.classList.remove('hidden');
+            setTimeout(() => feedback.classList.add('hidden'), 2500);
+          }
+          showToast(t('toastSettingsSaved'), 'success');
+        });
+
+        // Search Input & Instant Clear Button
+        const searchInput = document.getElementById('search-input');
+        const clearSearchBtn = document.getElementById('clear-search-btn');
+
+        searchInput?.addEventListener('input', e => {
+          searchQuery = e.target.value || '';
+          clearSearchBtn?.classList.toggle('hidden', !searchQuery.trim());
+          renderNotes();
+        });
+
+        document.getElementById('hero-search-form')?.addEventListener('submit', e => {
+          e.preventDefault();
+          searchQuery = searchInput?.value || '';
+          clearSearchBtn?.classList.toggle('hidden', !searchQuery.trim());
+          renderNotes();
+          document.getElementById('notes-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        // PDF Dropzone & File Input
+        const dropzone = document.getElementById('pdf-dropzone');
+        const fileInput = document.getElementById('note-pdf-file');
+
+        dropzone?.addEventListener('click', () => fileInput?.click());
+        fileInput?.addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (file) handleSelectedPdfFile(file);
+        });
+
+        dropzone?.addEventListener('dragover', e => {
+          e.preventDefault();
+          dropzone.classList.add('border-cyan-400');
+        });
+
+        dropzone?.addEventListener('dragleave', () => {
+          dropzone.classList.remove('border-cyan-400');
+        });
+
+        dropzone?.addEventListener('drop', e => {
+          e.preventDefault();
+          dropzone.classList.remove('border-cyan-400');
+          const file = e.dataTransfer?.files && e.dataTransfer.files[0];
+          if (file) handleSelectedPdfFile(file);
+        });
+
+        // Note Save Form Submit
+        document.getElementById('note-form')?.addEventListener('submit', async e => {
+          e.preventDefault();
+          if (!isElevatedSession) return;
+
+          const errBox = document.getElementById('note-form-error');
+          const submitBtn = document.getElementById('save-note-submit-btn');
+
+          const editId = document.getElementById('edit-note-id')?.value || '';
+          const title = String(document.getElementById('note-title')?.value || '').trim();
+          const branch = document.getElementById('note-branch')?.value || 'Physical';
+          const unit = document.getElementById('note-unit')?.value || '01';
+          const summary = String(document.getElementById('note-summary')?.value || '').trim();
+          const rawTags = String(document.getElementById('note-tags')?.value || '');
+          const featured = Boolean(document.getElementById('note-featured')?.checked);
+
+          if (!title) {
+            if (errBox) {
+              errBox.textContent = t('errFillAllFields');
+              errBox.classList.remove('hidden');
+            }
+            return;
+          }
+
+          const existingNote = editId ? notes.find(n => n.id === editId) : null;
+          if (!existingNote && !pendingUploadFile) {
+            if (errBox) {
+              errBox.textContent = t('toastInvalidPdf');
+              errBox.classList.remove('hidden');
+            }
+            return;
+          }
+
+          const tags = rawTags
+            .split(',')
+            .map(tag => tag.trim())
+            .filter(Boolean);
+
+          const noteId = existingNote
+            ? existingNote.id
+            : `note_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = t('btnSaving');
+          }
+
+          try {
+            let pdfName = existingNote ? existingNote.pdfName : 'document.pdf';
+            let pdfSize = existingNote ? existingNote.pdfSize : 0;
+
+            if (pendingUploadFile) {
+              pdfName = pendingUploadFile.name;
+              pdfSize = pendingUploadFile.size;
+              await savePdfBlobToStorage(noteId, pendingUploadFile, pdfName);
+            } else if (existingNote) {
+              const storedBlob = await getPdfBlobFromStorage(noteId);
+              if (!storedBlob) {
+                throw new Error('Stored PDF missing');
+              }
+            }
+
+            if (existingNote) {
+              existingNote.title = title;
+              existingNote.branch = branch;
+              existingNote.unit = unit;
+              existingNote.summary = summary;
+              existingNote.tags = tags;
+              existingNote.featured = featured;
+              existingNote.pdfName = pdfName;
+              existingNote.pdfSize = pdfSize;
+              existingNote.updatedAt = Date.now();
+            } else {
+              notes.unshift({
+                id: noteId,
+                title,
+                branch,
+                unit,
+                summary,
+                tags,
+                featured,
+                pdfName,
+                pdfSize,
+                createdAt: Date.now(),
+                updatedAt: Date.now()
+              });
+            }
+
+            saveNotesMetadata();
+            closeNoteModal();
+            renderUnits();
+            renderNotes();
+            showToast(existingNote ? t('toastNoteUpdated') : t('toastNoteUploaded'), 'success');
+          } catch (_) {
+            if (errBox) {
+              errBox.textContent = t('toastPdfMissing');
+              errBox.classList.remove('hidden');
+            }
+          } finally {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = t('btnSavePdfNote');
+            }
+          }
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        loadPersistedState();
+        populateUnitSelects();
+        populateMailGatewayForm();
+        initClockWeatherAndSeason();
+        syncScreenVisibility();
+        syncHeaderUserPill();
+        syncElevatedSurface();
+        selectBranch('All');
+        applyLanguageToDom();
+        setupScrollTypewriterTargets();
+        renderUnits();
+        renderNotes();
+        bindEvents();
+      });
+    })();
+  </script>
+</body>
+</html>
